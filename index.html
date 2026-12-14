@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coordinación del equipo</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --guinda: #611232; --guinda-2: #8a1c47; --guinda-suave: #f6e9ee;
+    --tinta: #1f1d1e; --gris: #6b6668; --linea: #e4dfe1; --fondo: #f7f5f4; --blanco: #fff;
+    --rojo: #b42318; --rojo-suave: #fde8e6; --naranja: #b54708; --naranja-suave: #fef0e1;
+    --verde: #1f7a4d; --verde-suave: #e6f4ec;
+    --radio: 10px; --sombra: 0 1px 2px rgba(0,0,0,.05), 0 2px 8px rgba(0,0,0,.04);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--tinta);
+         background: var(--fondo); display: flex; flex-direction: column; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  header { display: flex; align-items: center; gap: 12px; padding: 12px 20px; background: var(--blanco);
+           border-bottom: 1px solid var(--linea); }
+  header h1 { font-size: 17px; margin: 0; font-weight: 650; }
+  .chip { font-size: 12px; padding: 3px 9px; border-radius: 99px; background: var(--guinda-suave); color: var(--guinda); }
+  header .espacio { flex: 1; }
+  .btn { border: 1px solid var(--linea); background: var(--blanco); border-radius: 8px; padding: 7px 12px; }
+  .btn:hover { border-color: #cfc8cb; }
+  .btn.primario { background: var(--guinda); border-color: var(--guinda); color: #fff; }
+  .btn.primario:hover { background: var(--guinda-2); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn-equipo { display: none; }
+
+  main { flex: 1; display: grid; grid-template-columns: 1fr 340px; min-height: 0; }
+  #chat { display: flex; flex-direction: column; min-height: 0; }
+  #mensajes { flex: 1; overflow-y: auto; padding: 24px 20px 8px; display: flex; flex-direction: column; gap: 14px; }
+  .vacio { margin: auto; max-width: 520px; text-align: center; color: var(--gris); }
+  .vacio h2 { color: var(--tinta); font-size: 20px; margin: 0 0 6px; }
+
+  .turno { max-width: 760px; width: 100%; }
+  .turno.jefe { align-self: flex-end; max-width: 620px; width: auto; }
+  .turno.jefe .burbuja { background: var(--guinda); color: #fff; border-radius: 14px 14px 4px 14px; }
+  .turno.coordinador { align-self: flex-start; }
+  .turno.coordinador .burbuja { background: var(--blanco); border: 1px solid var(--linea); border-radius: 14px 14px 14px 4px; box-shadow: var(--sombra); }
+  .turno.sistema { align-self: center; font-size: 13px; color: var(--gris); text-align: center; max-width: 640px; }
+  .burbuja { padding: 10px 14px; white-space: pre-wrap; word-wrap: break-word; }
+  .hora { font-size: 11px; color: var(--gris); margin: 3px 6px 0; }
+  .turno.jefe .hora { text-align: right; }
+
+  .propuesta { margin-top: 10px; background: var(--blanco); border: 1px solid var(--linea); border-radius: var(--radio); box-shadow: var(--sombra); overflow: hidden; }
+  .propuesta h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--gris); margin: 0; padding: 10px 14px; background: #faf8f8; border-bottom: 1px solid var(--linea); display: flex; align-items: center; gap: 8px; }
+  .propuesta h3 .estado { margin-left: auto; text-transform: none; letter-spacing: 0; }
+  .fila { display: grid; grid-template-columns: 22px 130px 1fr 96px 140px; gap: 8px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--linea); }
+  .fila:last-child { border-bottom: 0; }
+  .fila.encabezado { font-size: 12px; color: var(--gris); padding-top: 6px; padding-bottom: 6px; }
+  .fila input[type=text], .fila select, .fila input[type=date], .aviso textarea {
+    width: 100%; border: 1px solid var(--linea); border-radius: 6px; padding: 5px 7px; background: var(--blanco); }
+  .fila input:focus, .fila select:focus, .aviso textarea:focus, #entrada:focus { outline: 2px solid var(--guinda-suave); border-color: var(--guinda); }
+  .etiqueta-act { font-size: 12px; color: var(--guinda); font-weight: 600; }
+  .avisos { padding: 4px 14px 12px; }
+  .avisos h4 { font-size: 13px; margin: 10px 0 6px; color: var(--gris); font-weight: 600; }
+  .aviso { display: grid; grid-template-columns: 22px 1fr; gap: 8px; margin-bottom: 8px; }
+  .aviso .nombre { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  .aviso textarea { min-height: 64px; resize: vertical; }
+  .acciones-prop { display: flex; gap: 8px; justify-content: flex-end; padding: 10px 14px; background: #faf8f8; border-top: 1px solid var(--linea); }
+  .bloqueada .fila input, .bloqueada .fila select, .bloqueada textarea { background: #f4f2f2; }
+  .resultado { padding: 10px 14px; font-size: 14px; }
+  .resultado a { color: var(--guinda); font-weight: 600; }
+  .resultado li { margin-bottom: 4px; }
+
+  .pensando { align-self: flex-start; color: var(--gris); font-size: 14px; display: flex; gap: 8px; align-items: center; }
+  .puntos span { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--guinda); opacity: .3; animation: p 1.2s infinite; }
+  .puntos span:nth-child(2) { animation-delay: .2s; } .puntos span:nth-child(3) { animation-delay: .4s; }
+  @keyframes p { 50% { opacity: 1; } }
+
+  #redactor { padding: 12px 20px 16px; background: linear-gradient(to top, var(--fondo) 70%, transparent); }
+  .sugerencias { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .sugerencias button { font-size: 13px; border: 1px solid var(--linea); background: var(--blanco); border-radius: 99px; padding: 4px 10px; color: var(--gris); }
+  .sugerencias button:hover { color: var(--guinda); border-color: var(--guinda); }
+  .caja { display: flex; gap: 8px; align-items: flex-end; background: var(--blanco); border: 1px solid var(--linea); border-radius: 12px; padding: 8px; box-shadow: var(--sombra); }
+  #entrada { flex: 1; border: 0; resize: none; max-height: 200px; min-height: 24px; padding: 6px 8px; background: transparent; }
+  #entrada:focus { outline: none; }
+  .nota { font-size: 12px; color: var(--gris); margin-top: 6px; }
+
+  aside { border-left: 1px solid var(--linea); background: var(--blanco); overflow-y: auto; padding: 16px; }
+  aside h2 { font-size: 14px; margin: 0 0 12px; display: flex; align-items: center; }
+  aside h2 button { margin-left: auto; font-size: 12px; padding: 4px 8px; }
+  .persona { border: 1px solid var(--linea); border-radius: var(--radio); padding: 12px; margin-bottom: 10px; }
+  .persona .cabeza { display: flex; align-items: baseline; gap: 6px; }
+  .persona .nom { font-weight: 650; }
+  .lider { font-size: 11px; background: var(--guinda); color: #fff; border-radius: 4px; padding: 1px 6px; }
+  .persona .rol { font-size: 12px; color: var(--gris); margin: 2px 0 8px; }
+  .cifras { display: flex; gap: 6px; flex-wrap: wrap; }
+  .cifra { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: #f1eeef; }
+  .cifra.rojo { background: var(--rojo-suave); color: var(--rojo); }
+  .cifra.naranja { background: var(--naranja-suave); color: var(--naranja); }
+  details { margin-top: 8px; }
+  summary { font-size: 12px; color: var(--guinda); cursor: pointer; }
+  .tarea { font-size: 13px; padding: 6px 0; border-top: 1px dashed var(--linea); }
+  .tarea:first-of-type { border-top: 0; }
+  .tarea .meta { font-size: 11px; color: var(--gris); }
+  .error { color: var(--rojo); }
+  dialog { border: 1px solid var(--linea); border-radius: 12px; padding: 0; width: min(420px, 92vw); box-shadow: 0 8px 30px rgba(0,0,0,.15); }
+  dialog::backdrop { background: rgba(31,29,30,.35); }
+  dialog form { padding: 18px 18px 0; }
+  dialog h3 { margin: 0 0 4px; font-size: 16px; }
+  dialog label { display: block; font-size: 13px; color: var(--gris); margin: 10px 0 4px; }
+  dialog input { width: 100%; border: 1px solid var(--linea); border-radius: 6px; padding: 7px 9px; }
+  dialog .acciones-prop { margin: 16px -18px 0; }
+
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+    aside { display: none; position: fixed; inset: 56px 0 0 0; z-index: 5; border-left: 0; }
+    aside.abierto { display: block; }
+    .btn-equipo { display: inline-block; }
+    .fila { grid-template-columns: 22px 1fr 1fr; grid-template-areas: "chk quien quien" ". tarea tarea" ". prio fecha"; }
+    .fila > :nth-child(1) { grid-area: chk; } .fila > :nth-child(2) { grid-area: quien; }
+    .fila > :nth-child(3) { grid-area: tarea; } .fila > :nth-child(4) { grid-area: prio; }
+    .fila > :nth-child(5) { grid-area: fecha; }
+    .fila.encabezado { display: none; }
+    header { padding: 10px 12px; gap: 8px; } header h1 { font-size: 15px; }
+    #modelo { display: none; }
+    #mensajes { padding: 16px 12px 8px; } #redactor { padding: 10px 12px 12px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Coordinación del equipo</h1>
+  <span class="chip" id="modelo">Qwen</span>
+  <span class="espacio"></span>
+  <button class="btn btn-equipo" id="verEquipo">Equipo</button>
+  <button class="btn" id="cambiarServidor" title="Dirección del servidor (esta PC)" hidden>Servidor</button>
+  <button class="btn" id="nueva" title="Borra la conversación (no toca el tablero)">Nueva</button>
+</header>
+
+<main>
+  <section id="chat">
+    <div id="mensajes" aria-live="polite"></div>
+    <div id="redactor">
+      <div class="sugerencias" id="sugerencias">
+        <button data-t="¿Quién del equipo está más cargado esta semana?">¿Quién está más cargado?</button>
+        <button data-t="¿Qué pendientes están vencidos o bloqueados?">¿Qué está vencido?</button>
+        <button data-t="Reparte: necesito para el viernes un análisis de ">Repartir un encargo</button>
+      </div>
+      <div class="caja">
+        <textarea id="entrada" rows="1" placeholder="Escribe un encargo o una pregunta para el equipo…"></textarea>
+        <button class="btn primario" id="enviar">Enviar</button>
+      </div>
+      <div class="nota">Enter para enviar · Shift+Enter para salto de línea · Nada se escribe en el tablero hasta que apruebes el reparto.</div>
+    </div>
+  </section>
+
+  <aside id="panelEquipo">
+    <h2>Equipo <button class="btn" id="refrescar">Actualizar</button></h2>
+    <div id="equipo"><div class="nota">Cargando…</div></div>
+  </aside>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog">
+    <h3 id="dlgTitulo"></h3>
+    <div class="nota" id="dlgTexto"></div>
+    <div id="dlgCampos"></div>
+    <div class="acciones-prop"><button class="btn primario" value="ok">Continuar</button></div>
+  </form>
+</dialog>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, props = {}, ...hijos) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "class") n.className = v; else if (k === "text") n.textContent = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+  }
+  hijos.flat().forEach(h => h != null && n.append(h));
+  return n;
+};
+let CONF = { asistentes: [], prioridades: ["Alta", "Media", "Baja"], estados: [] };
+let ultimoMensaje = "";
+
+// -------------------------------------------------------------- servidor
+// Servida por la propia PC (localhost:8080) usa rutas relativas. Publicada en GitHub Pages
+// necesita la dirección del servidor: llega en la liga (?servidor=https://...) o se pide.
+const EN_GITHUB = location.hostname.endsWith("github.io") || location.protocol === "file:";
+const params = new URLSearchParams(location.search);
+let SERVIDOR = (params.get("servidor") || (EN_GITHUB && localStorage.getItem("servidor")) || "").trim().replace(/\/+$/, "");
+if (params.get("servidor")) { localStorage.setItem("servidor", SERVIDOR); history.replaceState(null, "", location.pathname); }
+let AUTH = sessionStorage.getItem("auth") || "";
+let pidiendo = null;
+
+function dialogo(titulo, texto, campos) {
+  return new Promise(listo => {
+    const d = $("#dlg");
+    $("#dlgTitulo").textContent = titulo; $("#dlgTexto").textContent = texto;
+    const entradas = campos.map(c => { const i = el("input", { type: c.tipo || "text", placeholder: c.ph || "", autocomplete: c.auto || "off" }); i.value = c.valor || ""; return i; });
+    $("#dlgCampos").replaceChildren(...campos.flatMap((c, k) => [el("label", { text: c.etiqueta }), entradas[k]]));
+    d.onclose = () => listo(entradas.map(i => i.value.trim()));
+    d.showModal(); entradas[entradas.length - 1].focus();
+  });
+}
+
+function pedirServidor() {
+  return pidiendo ||= (async () => {
+    let url = "";
+    while (!/^https?:\/\/\S+$/.test(url)) {
+      [url] = await dialogo("Dirección del servidor", "Pega la dirección que muestra iniciar-servidor.ps1 en la PC del equipo (https://….trycloudflare.com).",
+                            [{ etiqueta: "Servidor", valor: SERVIDOR, ph: "https://….trycloudflare.com" }]);
+    }
+    SERVIDOR = url.replace(/\/+$/, ""); localStorage.setItem("servidor", SERVIDOR);
+  })().finally(() => { pidiendo = null; });
+}
+
+function pedirClave() {
+  return pidiendo ||= (async () => {
+    let u = "", p = "";
+    while (!u || !p) {
+      [u, p] = await dialogo("Iniciar sesión", "Servidor: " + (SERVIDOR || location.origin),
+                             [{ etiqueta: "Usuario", valor: "jefe", auto: "username" }, { etiqueta: "Contraseña", tipo: "password", auto: "current-password" }]);
+    }
+    const bytes = new TextEncoder().encode(`${u}:${p}`);  // UTF-8: admite ñ y acentos
+    AUTH = "Basic " + btoa(String.fromCharCode(...bytes)); sessionStorage.setItem("auth", AUTH);
+  })().finally(() => { pidiendo = null; });
+}
+
+async function api(ruta, cuerpo) {
+  if (EN_GITHUB && !SERVIDOR) await pedirServidor();
+  const headers = AUTH ? { Authorization: AUTH } : {};
+  if (cuerpo !== undefined) headers["Content-Type"] = "application/json";
+  let r;
+  try {
+    r = await fetch(SERVIDOR + ruta, cuerpo === undefined ? { headers } : { method: "POST", headers, body: JSON.stringify(cuerpo) });
+  } catch (_) {
+    throw new Error(`no hay conexión con el servidor ${SERVIDOR || location.origin}. ¿Está encendido iniciar-servidor.ps1? Si su dirección cambió, usa el botón Servidor.`);
+  }
+  if (r.status === 401 && EN_GITHUB) { await pedirClave(); return api(ruta, cuerpo); }
+  if (!r.ok) {
+    let d = ""; try { d = (await r.json()).detail; } catch (_) {}
+    throw new Error(d || `Error ${r.status}`);
+  }
+  return r.json();
+}
+
+// ------------------------------------------------------------------ chat
+const caja = $("#mensajes");
+function bajar() { caja.scrollTop = caja.scrollHeight; }
+function quitarVacio() { const v = $(".vacio", caja); if (v) v.remove(); }
+
+function pintarVacio() {
+  caja.append(el("div", { class: "vacio" },
+    el("h2", { text: "¿Qué necesitas del equipo?" }),
+    el("p", { text: `Escribe un encargo y lo reparto entre ${nombresEquipo()} según su rol y su carga. Revisas el reparto, lo ajustas si quieres y lo apruebas. También puedes preguntar cómo van.` })));
+}
+
+function nombresEquipo() {
+  const n = CONF.asistentes.map(a => a.nombre);
+  return n.length > 1 ? n.slice(0, -1).join(", ") + " y " + n[n.length - 1] : (n[0] || "tu equipo");
+}
+
+function pintarTurno(t, { editable = false } = {}) {
+  quitarVacio();
+  if (t.rol === "sistema") {
+    caja.append(el("div", { class: "turno sistema", text: t.texto }));
+    return;
+  }
+  const nodo = el("div", { class: `turno ${t.rol}` }, el("div", { class: "burbuja", text: t.texto || "(sin respuesta)" }));
+  if (t.propuesta) nodo.append(pintarPropuesta(t.propuesta, editable && !t.aplicada, t.aplicada));
+  if (t.hora) nodo.append(el("div", { class: "hora", text: t.hora.slice(11) }));
+  caja.append(nodo);
+  // si la respuesta es larga, se muestra desde su inicio
+  if (t.rol === "coordinador" && nodo.offsetHeight > caja.clientHeight * 0.8) nodo.scrollIntoView({ block: "start" });
+  else bajar();
+}
+
+function opciones(lista, actual, vacio) {
+  const s = el("select");
+  if (vacio) s.append(el("option", { value: "", text: vacio }));
+  lista.forEach(v => { const o = el("option", { value: v, text: v }); if (v === actual) o.selected = true; s.append(o); });
+  return s;
+}
+
+function pintarPropuesta(p, editable, aplicada) {
+  const caja = el("div", { class: "propuesta" + (editable ? "" : " bloqueada") });
+  const estado = aplicada === true ? "Aplicado" : aplicada === "descartada" ? "Descartado" : editable ? "Por aprobar" : "";
+  caja.append(el("h3", {}, "Reparto propuesto", el("span", { class: "estado chip", text: estado })));
+  const nombres = CONF.asistentes.map(a => a.nombre);
+  const filas = [];
+  if (p.acciones.length) {
+    caja.append(el("div", { class: "fila encabezado" }, el("span"), el("span", { text: "Asistente" }),
+      el("span", { text: "Tarea" }), el("span", { text: "Prioridad" }), el("span", { text: "Fecha límite" })));
+  }
+  p.acciones.forEach(a => {
+    const incluir = el("input", { type: "checkbox", title: "Incluir" }); incluir.checked = true;
+    const quien = opciones(nombres, a.asistente, "Sin asignar");
+    let tarea;
+    if (a.tipo === "nueva_tarea") tarea = el("input", { type: "text", value: a.tarea || "" });
+    else if (a.tipo === "actualizar_tarea") {
+      const partes = [a.estado && `estado: ${a.estado}`, a.nota].filter(Boolean).join(" · ");
+      tarea = el("div", {}, el("span", { class: "etiqueta-act", text: `Actualizar ${a.id}` }), partes ? " " + partes : "");
+    } else tarea = el("div", {}, el("span", { class: "etiqueta-act", text: "Nota" }), " " + (a.nota || ""));
+    const prio = a.tipo === "nota" ? el("span") : opciones(CONF.prioridades, a.prioridad || (a.tipo === "nueva_tarea" ? "Media" : ""), a.tipo === "nueva_tarea" ? null : "Igual");
+    const fecha = a.tipo === "nota" ? el("span") : el("input", { type: "date", value: a.fecha_limite || "" });
+    const fila = el("div", { class: "fila" }, incluir, quien, el("div", { class: "tarea-campo" }, tarea), prio, fecha);
+    if (!editable) fila.querySelectorAll("input,select").forEach(i => i.disabled = true);
+    caja.append(fila);
+    filas.push(() => incluir.checked ? {
+      ...a, asistente: quien.value || null,
+      tarea: a.tipo === "nueva_tarea" ? tarea.value.trim() : a.tarea,
+      prioridad: prio.value || null, fecha_limite: fecha.value || null } : null);
+  });
+  const avisos = [];
+  if (p.avisos.length) {
+    const cont = el("div", { class: "avisos" },
+      el("h4", { text: CONF.modo_whatsapp === "api" ? "Avisos por WhatsApp (se envían al aprobar)" : "Avisos por WhatsApp (te dejo el enlace para enviarlos)" }));
+    p.avisos.forEach(v => {
+      const ok = el("input", { type: "checkbox" }); ok.checked = true;
+      const txt = el("textarea", {}); txt.value = v.mensaje;
+      if (!editable) { ok.disabled = true; txt.disabled = true; }
+      cont.append(el("div", { class: "aviso" }, ok, el("div", {}, el("div", { class: "nombre", text: v.asistente }), txt)));
+      avisos.push(() => ok.checked && txt.value.trim() ? { asistente: v.asistente, mensaje: txt.value.trim() } : null);
+    });
+    caja.append(cont);
+  }
+  if (editable) {
+    const aplicar = el("button", { class: "btn primario", text: "Aprobar y aplicar" });
+    const descartar = el("button", { class: "btn", text: "Descartar" });
+    const barra = el("div", { class: "acciones-prop" }, descartar, aplicar);
+    caja.append(barra);
+    descartar.onclick = async () => {
+      await api("/api/descartar", {});
+      bloquear(caja, "Descartado"); barra.remove();
+    };
+    aplicar.onclick = async () => {
+      aplicar.disabled = descartar.disabled = true; aplicar.textContent = "Aplicando…";
+      try {
+        const res = await api("/api/aplicar", {
+          mensaje: ultimoMensaje, acciones: filas.map(f => f()).filter(Boolean), avisos: avisos.map(f => f()).filter(Boolean) });
+        barra.remove(); bloquear(caja, "Aplicado");
+        const r = pintarResultado(res);
+        caja.append(r);
+        r.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        cargarEquipo();
+      } catch (e) {
+        aplicar.disabled = descartar.disabled = false; aplicar.textContent = "Aprobar y aplicar";
+        caja.append(el("div", { class: "resultado error", text: e.message }));
+      }
+    };
+  }
+  return caja;
+}
+
+function bloquear(caja, estado) {
+  caja.classList.add("bloqueada");
+  caja.querySelectorAll("input,select,textarea").forEach(i => i.disabled = true);
+  $(".estado", caja).textContent = estado;
+}
+
+function pintarResultado(res) {
+  const ul = el("ul");
+  res.hechos.forEach(h => ul.append(el("li", { text: `${h.asistente || "Sin asignar"}: ${h.cambio}` })));
+  res.avisos.forEach(a => {
+    const li = el("li", {}, `Aviso a ${a.asistente}: ${a.estado}. `);
+    if (a.estado === "Por enviar" && a.enlace) li.append(el("a", { href: a.enlace, target: "_blank", rel: "noopener", text: "Enviar por WhatsApp" }));
+    else if (a.estado === "Por enviar") li.append("Falta su número en config.yaml.");
+    ul.append(li);
+  });
+  (res.alertas || []).forEach(x => ul.append(el("li", { class: "error", text: x })));
+  return el("div", { class: "resultado" }, ul);
+}
+
+async function enviar(texto) {
+  texto = (texto || "").trim();
+  if (!texto) return;
+  ultimoMensaje = texto;
+  const entrada = $("#entrada"), boton = $("#enviar");
+  entrada.value = ""; ajustar();
+  boton.disabled = true;
+  // una propuesta anterior sin aprobar queda descartada al escribir de nuevo
+  document.querySelectorAll(".propuesta:not(.bloqueada)").forEach(p => { bloquear(p, "Sin aplicar"); const b = $(".acciones-prop", p); if (b) b.remove(); });
+  pintarTurno({ rol: "jefe", texto, hora: ahora() });
+  const inicio = Date.now();
+  const pens = el("div", { class: "pensando" }, el("span", { class: "puntos" }, el("span"), el("span"), el("span")), el("span", { text: "Qwen está repartiendo…" }));
+  caja.append(pens); bajar();
+  const reloj = setInterval(() => { pens.lastChild.textContent = `Qwen está repartiendo… ${Math.round((Date.now() - inicio) / 1000)} s`; }, 1000);
+  try {
+    const r = await api("/api/mensaje", { texto });
+    pens.remove();
+    pintarTurno({ rol: "coordinador", texto: r.respuesta, hora: ahora(),
+                  propuesta: (r.acciones.length || r.avisos.length) ? { acciones: r.acciones, avisos: r.avisos } : null },
+                { editable: true });
+  } catch (e) {
+    pens.remove();
+    pintarTurno({ rol: "sistema", texto: "No se pudo obtener respuesta: " + e.message });
+  } finally {
+    clearInterval(reloj); boton.disabled = false; entrada.focus();
+  }
+}
+
+function ahora() { const d = new Date(); return d.toISOString().slice(0, 11) + d.toTimeString().slice(0, 5); }
+
+// ---------------------------------------------------------------- equipo
+async function cargarEquipo() {
+  const cont = $("#equipo");
+  try {
+    const d = await api("/api/equipo");
+    cont.replaceChildren();
+    d.equipo.forEach(p => {
+      const cuenta = (n, s, pl) => `${n} ${n === 1 ? s : pl}`;
+      const cifras = el("div", { class: "cifras" }, el("span", { class: "cifra", text: cuenta(p.abiertos, "abierto", "abiertos") }));
+      if (p.vencidos) cifras.append(el("span", { class: "cifra rojo", text: cuenta(p.vencidos, "vencido", "vencidos") }));
+      if (p.bloqueados) cifras.append(el("span", { class: "cifra naranja", text: cuenta(p.bloqueados, "bloqueado", "bloqueados") }));
+      const tarjeta = el("div", { class: "persona" },
+        el("div", { class: "cabeza" }, el("span", { class: "nom", text: p.nombre }), p.lider ? el("span", { class: "lider", text: "Líder" }) : null),
+        el("div", { class: "rol", text: p.rol }), cifras);
+      if (p.tareas.length) {
+        const det = el("details", {}, el("summary", { text: "Ver pendientes" }));
+        p.tareas.forEach(t => det.append(el("div", { class: "tarea" }, el("div", { text: t.Tarea }),
+          el("div", { class: "meta", text: [t.ID, t.Estado, t.Prioridad, t["Fecha límite"] && "vence " + t["Fecha límite"]].filter(Boolean).join(" · ") }))));
+        tarjeta.append(det);
+      }
+      cont.append(tarjeta);
+    });
+    if (d.sin_asignar.length) {
+      const t = el("div", { class: "persona" }, el("div", { class: "nom", text: `Sin asignar (${d.sin_asignar.length})` }));
+      d.sin_asignar.forEach(x => t.append(el("div", { class: "tarea" }, el("div", { text: x.Tarea }), el("div", { class: "meta", text: x.ID }))));
+      cont.append(t);
+    }
+  } catch (e) {
+    cont.replaceChildren(el("div", { class: "nota error", text: "No pude leer el tablero: " + e.message }));
+  }
+}
+
+// ---------------------------------------------------------------- arranque
+const entrada = $("#entrada");
+function ajustar() { entrada.style.height = "auto"; entrada.style.height = Math.min(entrada.scrollHeight, 200) + "px"; }
+entrada.addEventListener("input", ajustar);
+entrada.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); enviar(entrada.value); } });
+$("#enviar").onclick = () => enviar(entrada.value);
+$("#sugerencias").addEventListener("click", e => {
+  const t = e.target.dataset.t; if (!t) return;
+  if (t.endsWith(" ")) { entrada.value = t; entrada.focus(); ajustar(); } else enviar(t);
+});
+$("#refrescar").onclick = cargarEquipo;
+$("#verEquipo").onclick = () => $("#panelEquipo").classList.toggle("abierto");
+$("#nueva").onclick = async () => {
+  if (!confirm("¿Empezar una conversación nueva? El tablero no se modifica.")) return;
+  await api("/api/nueva", {}); caja.replaceChildren(); pintarVacio();
+};
+
+$("#cambiarServidor").hidden = !EN_GITHUB;
+$("#cambiarServidor").onclick = async () => { await pedirServidor(); location.reload(); };
+
+(async () => {
+  try { CONF = await api("/api/config"); $("#modelo").textContent = "Qwen · " + CONF.modelo; }
+  catch (e) { pintarTurno({ rol: "sistema", texto: "No pude conectarme: " + e.message }); }
+  let h = [];
+  try { h = await api("/api/historial"); } catch (_) {}
+  if (!h.length) pintarVacio();
+  const ultimaAbierta = h.map(t => !!(t.propuesta && !t.aplicada)).lastIndexOf(true);
+  h.forEach((t, i) => {
+    if (t.rol === "jefe") ultimoMensaje = t.texto;
+    pintarTurno(t, { editable: i === ultimaAbierta });
+  });
+  cargarEquipo();
+  entrada.focus();
+})();
+</script>
+</body>
+</html>
