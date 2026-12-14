@@ -313,7 +313,7 @@ function pintarPropuesta(p, editable, aplicada) {
   const avisos = [];
   if (p.avisos.length) {
     const cont = el("div", { class: "avisos" },
-      el("h4", { text: CONF.modo_whatsapp === "api" ? "Avisos por WhatsApp (se envían al aprobar)" : "Avisos por WhatsApp (te dejo el enlace para enviarlos)" }));
+      el("h4", { text: CONF.canal_avisos === "correo" ? "Avisos por correo (se envían al aprobar)" : CONF.modo_whatsapp === "api" ? "Avisos por WhatsApp (se envían al aprobar)" : "Avisos por WhatsApp (te dejo el enlace para enviarlos)" }));
     p.avisos.forEach(v => {
       const ok = el("input", { type: "checkbox" }); ok.checked = true;
       const txt = el("textarea", {}); txt.value = v.mensaje;
@@ -362,8 +362,8 @@ function pintarResultado(res) {
   res.hechos.forEach(h => ul.append(el("li", { text: `${h.asistente || "Sin asignar"}: ${h.cambio}` })));
   res.avisos.forEach(a => {
     const li = el("li", {}, `Aviso a ${a.asistente}: ${a.estado}. `);
-    if (a.estado === "Por enviar" && a.enlace) li.append(el("a", { href: a.enlace, target: "_blank", rel: "noopener", text: "Enviar por WhatsApp" }));
-    else if (a.estado === "Por enviar") li.append("Falta su número en config.yaml.");
+    if (a.estado === "Por enviar" && a.enlace) li.append(el("a", { href: a.enlace, target: "_blank", rel: "noopener", text: CONF.canal_avisos === "correo" ? "Enviar por correo" : "Enviar por WhatsApp" }));
+    else if (a.estado === "Por enviar") li.append(CONF.canal_avisos === "correo" ? "Falta su correo en config.yaml." : "Falta su número en config.yaml.");
     ul.append(li);
   });
   (res.alertas || []).forEach(x => ul.append(el("li", { class: "error", text: x })));
