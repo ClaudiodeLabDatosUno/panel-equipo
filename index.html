@@ -63,6 +63,12 @@
   .aviso { display: grid; grid-template-columns: 22px 1fr; gap: 8px; margin-bottom: 8px; }
   .aviso .nombre { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
   .aviso textarea { min-height: 64px; resize: vertical; }
+  .reunion { display: grid; grid-template-columns: 22px 1fr; gap: 8px; margin-bottom: 10px; }
+  .reunion .campos { display: grid; grid-template-columns: 1fr 140px 96px 80px; gap: 6px; }
+  .reunion input[type=text], .reunion input[type=date], .reunion input[type=time], .reunion input[type=number], .reunion textarea {
+    width: 100%; border: 1px solid var(--linea); border-radius: 6px; padding: 5px 7px; background: var(--blanco); }
+  .reunion textarea { min-height: 44px; resize: vertical; margin-top: 6px; }
+  .reunion .quienes { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; margin-top: 6px; }
   .acciones-prop { display: flex; gap: 8px; justify-content: flex-end; padding: 10px 14px; background: #faf8f8; border-top: 1px solid var(--linea); }
   .bloqueada .fila input, .bloqueada .fila select, .bloqueada textarea { background: #f4f2f2; }
   .resultado { padding: 10px 14px; font-size: 14px; }
@@ -284,7 +290,7 @@ function opciones(lista, actual, vacio) {
 function pintarPropuesta(p, editable, aplicada) {
   const caja = el("div", { class: "propuesta" + (editable ? "" : " bloqueada") });
   const estado = aplicada === true ? "Aplicado" : aplicada === "descartada" ? "Descartado" : editable ? "Por aprobar" : "";
-  caja.append(el("h3", {}, "Reparto propuesto", el("span", { class: "estado chip", text: estado })));
+  caja.append(el("h3", {}, "Propuesta", el("span", { class: "estado chip", text: estado })));
   const nombres = CONF.asistentes.map(a => a.nombre);
   const filas = [];
   if (p.acciones.length) {
@@ -323,6 +329,27 @@ function pintarPropuesta(p, editable, aplicada) {
     });
     caja.append(cont);
   }
+  const reuniones = [];
+  if ((p.reuniones || []).length) {
+    const cont = el("div", { class: "avisos" }, el("h4", { text: "Reuniones (la invitación de calendario se envía por correo al aprobar; tú recibes copia)" }));
+    p.reuniones.forEach(r => {
+      const ok = el("input", { type: "checkbox", title: "Incluir" }); ok.checked = true;
+      const titulo = el("input", { type: "text", value: r.titulo || "", title: "Título" });
+      const fecha = el("input", { type: "date", value: r.fecha || "" });
+      const hora = el("input", { type: "time", value: r.hora || "" });
+      const dur = el("input", { type: "number", min: "15", max: "480", step: "15", value: String(r.duracion_min || 60), title: "Minutos" });
+      const desc = el("textarea", { placeholder: "Descripción" }); desc.value = r.descripcion || "";
+      const marcas = nombres.map(n => { const c = el("input", { type: "checkbox" }); c.checked = (r.invitados || []).includes(n); return [n, c]; });
+      const quienes = el("div", { class: "quienes" }, el("span", { text: "Invitados:" }), ...marcas.map(([n, c]) => el("label", {}, c, " " + n)));
+      const bloque = el("div", { class: "reunion" }, ok, el("div", {}, el("div", { class: "campos" }, titulo, fecha, hora, dur), quienes, desc));
+      if (!editable) bloque.querySelectorAll("input,textarea").forEach(i => i.disabled = true);
+      cont.append(bloque);
+      reuniones.push(() => ok.checked && titulo.value.trim() && fecha.value && hora.value ? {
+        titulo: titulo.value.trim(), fecha: fecha.value, hora: hora.value, duracion_min: parseInt(dur.value, 10) || 60,
+        invitados: marcas.filter(([, c]) => c.checked).map(([n]) => n), descripcion: desc.value.trim(), lugar: r.lugar || "" } : null);
+    });
+    caja.append(cont);
+  }
   if (editable) {
     const aplicar = el("button", { class: "btn primario", text: "Aprobar y aplicar" });
     const descartar = el("button", { class: "btn", text: "Descartar" });
@@ -336,7 +363,8 @@ function pintarPropuesta(p, editable, aplicada) {
       aplicar.disabled = descartar.disabled = true; aplicar.textContent = "Aplicando…";
       try {
         const res = await api("/api/aplicar", {
-          mensaje: ultimoMensaje, acciones: filas.map(f => f()).filter(Boolean), avisos: avisos.map(f => f()).filter(Boolean) });
+          mensaje: ultimoMensaje, acciones: filas.map(f => f()).filter(Boolean), avisos: avisos.map(f => f()).filter(Boolean),
+          reuniones: reuniones.map(f => f()).filter(Boolean) });
         barra.remove(); bloquear(caja, "Aplicado");
         const r = pintarResultado(res);
         caja.append(r);
@@ -366,6 +394,7 @@ function pintarResultado(res) {
     else if (a.estado === "Por enviar") li.append(CONF.canal_avisos === "correo" ? "Falta su correo en config.yaml." : "Falta su número en config.yaml.");
     ul.append(li);
   });
+  (res.invitaciones || []).forEach(i => ul.append(el("li", { text: `Invitación «${i.titulo}» (${i.cuando}) a ${i.invitados.join(", ")}: ${i.estado}.` })));
   (res.alertas || []).forEach(x => ul.append(el("li", { class: "error", text: x })));
   return el("div", { class: "resultado" }, ul);
 }
@@ -388,7 +417,7 @@ async function enviar(texto) {
     const r = await api("/api/mensaje", { texto });
     pens.remove();
     pintarTurno({ rol: "coordinador", texto: r.respuesta, hora: ahora(),
-                  propuesta: (r.acciones.length || r.avisos.length) ? { acciones: r.acciones, avisos: r.avisos } : null },
+                  propuesta: (r.acciones.length || r.avisos.length || (r.reuniones || []).length) ? { acciones: r.acciones, avisos: r.avisos, reuniones: r.reuniones || [] } : null },
                 { editable: true });
   } catch (e) {
     pens.remove();
