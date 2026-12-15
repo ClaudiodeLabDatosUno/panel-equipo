@@ -3,15 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Coordinación del equipo</title>
+<title>Oficina · Qwen</title>
 <link rel="icon" href="data:,">
 <style>
   :root {
     --guinda: #611232; --guinda-2: #8a1c47; --guinda-suave: #f6e9ee;
     --tinta: #1f1d1e; --gris: #6b6668; --linea: #e4dfe1; --fondo: #f7f5f4; --blanco: #fff;
-    --rojo: #b42318; --rojo-suave: #fde8e6; --naranja: #b54708; --naranja-suave: #fef0e1;
-    --verde: #1f7a4d; --verde-suave: #e6f4ec;
-    --radio: 10px; --sombra: 0 1px 2px rgba(0,0,0,.05), 0 2px 8px rgba(0,0,0,.04);
+    --rojo: #b42318; --rojo-suave: #fde8e6; --verde: #1f7a4d; --verde-suave: #e6f4ec; --naranja: #b54708;
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
@@ -19,482 +17,579 @@
          background: var(--fondo); display: flex; flex-direction: column; }
   button, input, select, textarea { font: inherit; color: inherit; }
   button { cursor: pointer; }
-
-  header { display: flex; align-items: center; gap: 12px; padding: 12px 20px; background: var(--blanco);
-           border-bottom: 1px solid var(--linea); }
-  header h1 { font-size: 17px; margin: 0; font-weight: 650; }
-  .chip { font-size: 12px; padding: 3px 9px; border-radius: 99px; background: var(--guinda-suave); color: var(--guinda); }
-  header .espacio { flex: 1; }
-  .btn { border: 1px solid var(--linea); background: var(--blanco); border-radius: 8px; padding: 7px 12px; }
+  .oculto { display: none !important; }
+  .btn { border: 1px solid var(--linea); background: var(--blanco); border-radius: 8px; padding: 7px 12px; text-decoration: none; color: inherit; }
   .btn:hover { border-color: #cfc8cb; }
   .btn.primario { background: var(--guinda); border-color: var(--guinda); color: #fff; }
   .btn.primario:hover { background: var(--guinda-2); }
   .btn:disabled { opacity: .5; cursor: default; }
-  .btn-equipo { display: none; }
+  .btn.chico { padding: 4px 9px; font-size: 13px; }
+  .aviso { color: var(--gris); font-size: 13px; }
+  .error { color: var(--rojo); }
+  input[type=text], input[type=email], input[type=password], input[type=date], input[type=time], input[type=number], select, textarea {
+    border: 1px solid var(--linea); border-radius: 6px; padding: 6px 8px; background: var(--blanco); width: 100%; }
 
-  main { flex: 1; display: grid; grid-template-columns: 1fr 340px; min-height: 0; }
-  #chat { display: flex; flex-direction: column; min-height: 0; }
-  #mensajes { flex: 1; overflow-y: auto; padding: 24px 20px 8px; display: flex; flex-direction: column; gap: 14px; }
-  .vacio { margin: auto; max-width: 520px; text-align: center; color: var(--gris); }
-  .vacio h2 { color: var(--tinta); font-size: 20px; margin: 0 0 6px; }
+  header { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: var(--blanco); border-bottom: 1px solid var(--linea); flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 650; }
+  header nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  header nav a { padding: 6px 10px; border-radius: 8px; text-decoration: none; color: var(--tinta); }
+  header nav a.activo { background: var(--guinda-suave); color: var(--guinda); font-weight: 600; }
+  .espacio { flex: 1; }
+  .estado-qwen { font-size: 12px; padding: 3px 9px; border-radius: 99px; background: #f1eeef; color: var(--gris); }
+  .estado-qwen.ok { background: var(--verde-suave); color: var(--verde); }
+  .estado-qwen.mal { background: var(--rojo-suave); color: var(--rojo); }
+  main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .vista { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .contenido { padding: 16px; overflow-y: auto; flex: 1; }
 
-  .turno { max-width: 760px; width: 100%; }
-  .turno.jefe { align-self: flex-end; max-width: 620px; width: auto; }
-  .turno.jefe .burbuja { background: var(--guinda); color: #fff; border-radius: 14px 14px 4px 14px; }
-  .turno.coordinador { align-self: flex-start; }
-  .turno.coordinador .burbuja { background: var(--blanco); border: 1px solid var(--linea); border-radius: 14px 14px 14px 4px; box-shadow: var(--sombra); }
-  .turno.sistema { align-self: center; font-size: 13px; color: var(--gris); text-align: center; max-width: 640px; }
-  .burbuja { padding: 10px 14px; white-space: pre-wrap; word-wrap: break-word; }
-  .hora { font-size: 11px; color: var(--gris); margin: 3px 6px 0; }
-  .turno.jefe .hora { text-align: right; }
+  /* entrar */
+  #entrar { align-items: center; justify-content: center; }
+  .tarjeta { background: var(--blanco); border: 1px solid var(--linea); border-radius: 12px; padding: 24px; width: min(380px, 92vw); display: grid; gap: 10px; }
+  .tarjeta h2 { margin: 0 0 4px; font-size: 20px; color: var(--guinda); }
 
-  .propuesta { margin-top: 10px; background: var(--blanco); border: 1px solid var(--linea); border-radius: var(--radio); box-shadow: var(--sombra); overflow: hidden; }
-  .propuesta h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--gris); margin: 0; padding: 10px 14px; background: #faf8f8; border-bottom: 1px solid var(--linea); display: flex; align-items: center; gap: 8px; }
-  .propuesta h3 .estado { margin-left: auto; text-transform: none; letter-spacing: 0; }
-  .fila { display: grid; grid-template-columns: 22px 130px 1fr 96px 140px; gap: 8px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--linea); }
-  .fila:last-child { border-bottom: 0; }
-  .fila.encabezado { font-size: 12px; color: var(--gris); padding-top: 6px; padding-bottom: 6px; }
-  .fila input[type=text], .fila select, .fila input[type=date], .aviso textarea {
-    width: 100%; border: 1px solid var(--linea); border-radius: 6px; padding: 5px 7px; background: var(--blanco); }
-  .fila input:focus, .fila select:focus, .aviso textarea:focus, #entrada:focus { outline: 2px solid var(--guinda-suave); border-color: var(--guinda); }
-  .etiqueta-act { font-size: 12px; color: var(--guinda); font-weight: 600; }
-  .avisos { padding: 4px 14px 12px; }
-  .avisos h4 { font-size: 13px; margin: 10px 0 6px; color: var(--gris); font-weight: 600; }
-  .aviso { display: grid; grid-template-columns: 22px 1fr; gap: 8px; margin-bottom: 8px; }
-  .aviso .nombre { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
-  .aviso textarea { min-height: 64px; resize: vertical; }
+  /* conversación (panel y chat) */
+  .mensajes { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .msj { max-width: 760px; background: var(--blanco); border: 1px solid var(--linea); border-radius: 10px; padding: 8px 12px; }
+  .msj.mio { align-self: flex-end; background: var(--guinda-suave); border-color: #ecd3dc; }
+  .msj.qwen { border-color: #cfe5d8; background: var(--verde-suave); }
+  .msj .quien { font-size: 12px; color: var(--gris); margin-bottom: 2px; }
+  .msj .texto { white-space: pre-wrap; word-wrap: break-word; }
+  form.escribir { display: flex; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--linea); background: var(--blanco); }
+  form.escribir textarea { flex: 1; resize: none; min-height: 42px; max-height: 160px; }
+
+  .propuesta { border: 1px solid var(--linea); background: var(--blanco); border-radius: 10px; padding: 10px 12px; max-width: 900px; }
+  .propuesta h3 { margin: 0 0 8px; font-size: 15px; display: flex; gap: 8px; align-items: center; }
+  .propuesta .chip { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--guinda-suave); color: var(--guinda); font-weight: 500; }
+  .fila { display: grid; grid-template-columns: 22px 140px 1fr 100px 140px; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .fila.enc { font-size: 12px; color: var(--gris); }
+  .propuesta h4 { font-size: 13px; color: var(--gris); margin: 10px 0 6px; font-weight: 600; }
+  .aviso-p { display: grid; grid-template-columns: 22px 1fr; gap: 8px; margin-bottom: 8px; }
+  .aviso-p textarea { min-height: 54px; }
   .reunion { display: grid; grid-template-columns: 22px 1fr; gap: 8px; margin-bottom: 10px; }
   .reunion .campos { display: grid; grid-template-columns: 1fr 140px 96px 80px; gap: 6px; }
-  .reunion input[type=text], .reunion input[type=date], .reunion input[type=time], .reunion input[type=number], .reunion textarea {
-    width: 100%; border: 1px solid var(--linea); border-radius: 6px; padding: 5px 7px; background: var(--blanco); }
-  .reunion textarea { min-height: 44px; resize: vertical; margin-top: 6px; }
-  .reunion .quienes { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; margin-top: 6px; }
-  .acciones-prop { display: flex; gap: 8px; justify-content: flex-end; padding: 10px 14px; background: #faf8f8; border-top: 1px solid var(--linea); }
-  .bloqueada .fila input, .bloqueada .fila select, .bloqueada textarea { background: #f4f2f2; }
-  .resultado { padding: 10px 14px; font-size: 14px; }
-  .resultado a { color: var(--guinda); font-weight: 600; }
-  .resultado li { margin-bottom: 4px; }
+  .reunion textarea { min-height: 44px; margin-top: 6px; }
+  .quienes { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; margin-top: 6px; }
+  .acciones-prop { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+  .resultado { margin-top: 8px; font-size: 14px; background: var(--fondo); border-radius: 8px; padding: 6px 10px; }
+  .resultado li.error { color: var(--rojo); }
+  .bloqueada input, .bloqueada select, .bloqueada textarea { background: #faf8f9; }
 
-  .pensando { align-self: flex-start; color: var(--gris); font-size: 14px; display: flex; gap: 8px; align-items: center; }
-  .puntos span { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--guinda); opacity: .3; animation: p 1.2s infinite; }
-  .puntos span:nth-child(2) { animation-delay: .2s; } .puntos span:nth-child(3) { animation-delay: .4s; }
-  @keyframes p { 50% { opacity: 1; } }
+  /* chat */
+  #chat .cuerpo { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px 1fr; }
+  #chat aside { background: var(--blanco); border-right: 1px solid var(--linea); overflow-y: auto; padding: 8px 0; }
+  #chat aside h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--gris); margin: 12px 16px 4px; }
+  .canal { display: block; width: 100%; border: 0; background: none; text-align: left; padding: 7px 16px; }
+  .canal:hover { background: var(--fondo); }
+  .canal.activo { background: var(--guinda-suave); color: var(--guinda); font-weight: 600; }
+  #chat .conversacion { display: flex; flex-direction: column; min-height: 0; }
+  .titulo-canal { padding: 10px 16px; border-bottom: 1px solid var(--linea); background: var(--blanco); display: flex; gap: 10px; align-items: center; }
+  .titulo-canal small { display: block; color: var(--gris); }
 
-  #redactor { padding: 12px 20px 16px; background: linear-gradient(to top, var(--fondo) 70%, transparent); }
-  .sugerencias { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-  .sugerencias button { font-size: 13px; border: 1px solid var(--linea); background: var(--blanco); border-radius: 99px; padding: 4px 10px; color: var(--gris); }
-  .sugerencias button:hover { color: var(--guinda); border-color: var(--guinda); }
-  .caja { display: flex; gap: 8px; align-items: flex-end; background: var(--blanco); border: 1px solid var(--linea); border-radius: 12px; padding: 8px; box-shadow: var(--sombra); }
-  #entrada { flex: 1; border: 0; resize: none; max-height: 200px; min-height: 24px; padding: 6px 8px; background: transparent; }
-  #entrada:focus { outline: none; }
-  .nota { font-size: 12px; color: var(--gris); margin-top: 6px; }
+  /* tablero y administración */
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .persona { background: var(--blanco); border: 1px solid var(--linea); border-radius: 10px; padding: 10px 12px; }
+  .persona h3 { margin: 0 0 6px; font-size: 15px; }
+  .persona .cifras { font-size: 12px; color: var(--gris); margin-bottom: 6px; }
+  .tarea { font-size: 14px; padding: 4px 0; border-top: 1px solid var(--linea); }
+  .tarea small { color: var(--gris); }
+  .vencida { color: var(--rojo); }
+  table { border-collapse: collapse; width: 100%; background: var(--blanco); border: 1px solid var(--linea); border-radius: 10px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--linea); font-size: 14px; vertical-align: top; }
+  th { font-size: 12px; color: var(--gris); font-weight: 600; }
+  dialog { border: 1px solid var(--linea); border-radius: 12px; width: min(620px, 94vw); padding: 0; }
+  dialog .cab { display: flex; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--linea); }
+  dialog .cab h2 { margin: 0; font-size: 17px; flex: 1; }
+  dialog .cuerpo-d { padding: 14px 16px; display: grid; gap: 10px; max-height: 70vh; overflow-y: auto; }
+  dialog .pie { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--linea); }
+  .campo label { display: block; font-size: 13px; color: var(--gris); margin-bottom: 3px; }
+  .enlace-copia { word-break: break-all; background: var(--fondo); padding: 8px; border-radius: 6px; font-size: 13px; }
+  .recuerdo { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--linea); }
+  .recuerdo div { flex: 1; } .recuerdo small { color: var(--gris); display: block; }
 
-  aside { border-left: 1px solid var(--linea); background: var(--blanco); overflow-y: auto; padding: 16px; }
-  aside h2 { font-size: 14px; margin: 0 0 12px; display: flex; align-items: center; }
-  aside h2 button { margin-left: auto; font-size: 12px; padding: 4px 8px; }
-  .persona { border: 1px solid var(--linea); border-radius: var(--radio); padding: 12px; margin-bottom: 10px; }
-  .persona .cabeza { display: flex; align-items: baseline; gap: 6px; }
-  .persona .nom { font-weight: 650; }
-  .lider { font-size: 11px; background: var(--guinda); color: #fff; border-radius: 4px; padding: 1px 6px; }
-  .persona .rol { font-size: 12px; color: var(--gris); margin: 2px 0 8px; }
-  .cifras { display: flex; gap: 6px; flex-wrap: wrap; }
-  .cifra { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: #f1eeef; }
-  .cifra.rojo { background: var(--rojo-suave); color: var(--rojo); }
-  .cifra.naranja { background: var(--naranja-suave); color: var(--naranja); }
-  details { margin-top: 8px; }
-  summary { font-size: 12px; color: var(--guinda); cursor: pointer; }
-  .tarea { font-size: 13px; padding: 6px 0; border-top: 1px dashed var(--linea); }
-  .tarea:first-of-type { border-top: 0; }
-  .tarea .meta { font-size: 11px; color: var(--gris); }
-  .error { color: var(--rojo); }
-  dialog { border: 1px solid var(--linea); border-radius: 12px; padding: 0; width: min(420px, 92vw); box-shadow: 0 8px 30px rgba(0,0,0,.15); }
-  dialog::backdrop { background: rgba(31,29,30,.35); }
-  dialog form { padding: 18px 18px 0; }
-  dialog h3 { margin: 0 0 4px; font-size: 16px; }
-  dialog label { display: block; font-size: 13px; color: var(--gris); margin: 10px 0 4px; }
-  dialog input { width: 100%; border: 1px solid var(--linea); border-radius: 6px; padding: 7px 9px; }
-  dialog .acciones-prop { margin: 16px -18px 0; }
-
-  @media (max-width: 900px) {
-    main { grid-template-columns: 1fr; }
-    aside { display: none; position: fixed; inset: 56px 0 0 0; z-index: 5; border-left: 0; }
-    aside.abierto { display: block; }
-    .btn-equipo { display: inline-block; }
-    .fila { grid-template-columns: 22px 1fr 1fr; grid-template-areas: "chk quien quien" ". tarea tarea" ". prio fecha"; }
-    .fila > :nth-child(1) { grid-area: chk; } .fila > :nth-child(2) { grid-area: quien; }
-    .fila > :nth-child(3) { grid-area: tarea; } .fila > :nth-child(4) { grid-area: prio; }
-    .fila > :nth-child(5) { grid-area: fecha; }
-    .fila.encabezado { display: none; }
-    header { padding: 10px 12px; gap: 8px; } header h1 { font-size: 15px; }
-    #modelo { display: none; }
-    #mensajes { padding: 16px 12px 8px; } #redactor { padding: 10px 12px 12px; }
+  @media (max-width: 760px) {
+    #chat .cuerpo { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    #chat aside { max-height: 30vh; border-right: 0; border-bottom: 1px solid var(--linea); }
+    .fila { grid-template-columns: 22px 1fr; } .fila > :nth-child(n+3) { grid-column: 2; }
+    .fila.enc { display: none; }
+    .reunion .campos { grid-template-columns: 1fr 1fr; }
   }
 </style>
 </head>
 <body>
-<header>
-  <h1>Coordinación del equipo</h1>
-  <span class="chip" id="modelo">Qwen</span>
+<header id="cabecera" class="oculto">
+  <h1>Oficina</h1>
+  <nav id="menu"></nav>
   <span class="espacio"></span>
-  <button class="btn btn-equipo" id="verEquipo">Equipo</button>
-  <button class="btn" id="cambiarServidor" title="Dirección del servidor (esta PC)" hidden>Servidor</button>
-  <button class="btn" id="nueva" title="Borra la conversación (no toca el tablero)">Nueva</button>
+  <span id="estadoQwen" class="estado-qwen">Qwen…</span>
+  <span id="yo" class="aviso"></span>
+  <button class="btn chico" id="btnClave" type="button">Cambiar contraseña</button>
+  <button class="btn chico" id="btnSalir" type="button">Salir</button>
 </header>
-
 <main>
-  <section id="chat">
-    <div id="mensajes" aria-live="polite"></div>
-    <div id="redactor">
-      <div class="sugerencias" id="sugerencias">
-        <button data-t="¿Quién del equipo está más cargado esta semana?">¿Quién está más cargado?</button>
-        <button data-t="¿Qué pendientes están vencidos o bloqueados?">¿Qué está vencido?</button>
-        <button data-t="Reparte: necesito para el viernes un análisis de ">Repartir un encargo</button>
+  <section id="cargando" class="vista contenido"><p class="aviso">Cargando…</p></section>
+
+  <section id="entrar" class="vista oculto">
+    <form class="tarjeta" id="formaEntrar">
+      <h2>Oficina de seguimiento</h2>
+      <p class="aviso">Entra con tu correo y tu contraseña.</p>
+      <input type="email" id="correo" placeholder="Correo" autocomplete="username" required>
+      <input type="password" id="contrasena" placeholder="Contraseña" autocomplete="current-password" required>
+      <button class="btn primario" type="submit">Entrar</button>
+      <button class="btn" type="button" id="olvide">Olvidé mi contraseña</button>
+      <p id="msjEntrar" class="aviso"></p>
+    </form>
+  </section>
+
+  <section id="sinAcceso" class="vista contenido oculto">
+    <p>Tu cuenta todavía no tiene acceso. Pide a la persona que administra la oficina que te dé de alta con este correo.
+       Si ya te dieron de alta, espera un minuto y recarga.</p>
+  </section>
+
+  <section id="panel" class="vista oculto">
+    <div class="mensajes" id="panelMensajes"></div>
+    <form class="escribir" id="formaPanel">
+      <textarea id="panelTexto" rows="1" maxlength="4000" placeholder="Encarga trabajo, pide una reunión o pregunta cómo va el equipo…"></textarea>
+      <button class="btn primario" id="panelEnviar">Enviar</button>
+    </form>
+  </section>
+
+  <section id="chat" class="vista oculto">
+    <div class="cuerpo">
+      <aside id="canales"></aside>
+      <div class="conversacion">
+        <div class="titulo-canal"><div style="flex:1"><b id="tituloCanal">General</b><small id="descCanal"></small></div>
+          <button class="btn chico" id="btnMemoria" type="button">Memoria compartida</button></div>
+        <div class="mensajes" id="chatMensajes"></div>
+        <form class="escribir" id="formaChat">
+          <textarea id="chatTexto" rows="1" maxlength="4000" placeholder="Escribe un mensaje…"></textarea>
+          <button class="btn primario">Enviar</button>
+        </form>
       </div>
-      <div class="caja">
-        <textarea id="entrada" rows="1" placeholder="Escribe un encargo o una pregunta para el equipo…"></textarea>
-        <button class="btn primario" id="enviar">Enviar</button>
-      </div>
-      <div class="nota">Enter para enviar · Shift+Enter para salto de línea · Nada se escribe en el tablero hasta que apruebes el reparto.</div>
     </div>
   </section>
 
-  <aside id="panelEquipo">
-    <h2>Equipo <button class="btn" id="refrescar">Actualizar</button></h2>
-    <div id="equipo"><div class="nota">Cargando…</div></div>
-  </aside>
+  <section id="tablero" class="vista contenido oculto"><p class="aviso" id="tableroFecha"></p><div class="rejilla" id="tableroRejilla"></div></section>
+  <section id="mis" class="vista contenido oculto"><h2>Mis pendientes</h2><p class="aviso" id="misFecha"></p><div id="misLista"></div></section>
+  <section id="admin" class="vista contenido oculto">
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><h2 style="margin:0;flex:1">Personas</h2>
+      <button class="btn primario" id="btnNueva" type="button">Agregar persona</button></div>
+    <p class="aviso">"Dar acceso" crea su cuenta y le manda por correo un enlace para crear su contraseña. Los cambios los aplica la PC de la oficina (tarda unos segundos).</p>
+    <div style="overflow-x:auto"><table><thead><tr><th>Nombre</th><th>Equipo</th><th>Acceso</th><th>Correo</th><th>Estado</th><th></th></tr></thead><tbody id="adminTabla"></tbody></table></div>
+  </section>
 </main>
 
-<dialog id="dlg">
-  <form method="dialog">
-    <h3 id="dlgTitulo"></h3>
-    <div class="nota" id="dlgTexto"></div>
-    <div id="dlgCampos"></div>
-    <div class="acciones-prop"><button class="btn primario" value="ok">Continuar</button></div>
-  </form>
-</dialog>
+<dialog id="dlgMemoria"><div class="cab"><h2>Memoria compartida</h2><button class="btn chico" data-cerrar type="button">Cerrar</button></div>
+  <div class="cuerpo-d"><p class="aviso">Lo que Qwen aprendió en el chat. Lo usa para contestarle a cualquier persona del equipo y para repartir trabajo en el Panel. Las conversaciones privadas entre personas nunca se leen.</p><div id="listaMemoria"></div></div></dialog>
 
-<script>
+<dialog id="dlgClave"><form method="dialog" id="formaClave"><div class="cab"><h2>Cambiar contraseña</h2></div>
+  <div class="cuerpo-d">
+    <div class="campo"><label>Contraseña actual</label><input type="password" id="claveActual" autocomplete="current-password" required></div>
+    <div class="campo"><label>Nueva contraseña (10 o más caracteres, con letras y números)</label><input type="password" id="claveNueva" autocomplete="new-password" required></div>
+    <div class="campo"><label>Repite la nueva</label><input type="password" id="claveNueva2" autocomplete="new-password" required></div>
+    <p id="msjClave" class="aviso"></p></div>
+  <div class="pie"><button class="btn" value="cancelar" type="button" data-cerrar>Cancelar</button><button class="btn primario" id="guardarClave" type="button">Guardar</button></div></form></dialog>
+
+<dialog id="dlgPersona"><div class="cab"><h2 id="tituloPersona">Persona</h2></div>
+  <div class="cuerpo-d" id="formaPersona"></div>
+  <div class="pie"><button class="btn" type="button" data-cerrar>Cancelar</button><button class="btn primario" id="guardarPersona" type="button">Guardar</button></div></dialog>
+
+<dialog id="dlgEnlace"><div class="cab"><h2>Acceso enviado</h2><button class="btn chico" data-cerrar type="button">Cerrar</button></div>
+  <div class="cuerpo-d" id="cuerpoEnlace"></div></dialog>
+
+<script type="module">
+import { firebaseConfig } from "./firebase-config.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, updatePassword,
+         reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, addDoc, deleteDoc, getDocs, onSnapshot, query, where, orderBy, limit, limitToLast,
+         serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 const $ = (s, r = document) => r.querySelector(s);
-const el = (tag, props = {}, ...hijos) => {
-  const n = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) {
-    if (k === "class") n.className = v; else if (k === "text") n.textContent = v;
-    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+const el = (tag, attrs = {}, ...hijos) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "text") e.textContent = v; else if (k === "value") e.value = v; else if (k === "checked") e.checked = v;
+    else e.setAttribute(k, v);
   }
-  hijos.flat().forEach(h => h != null && n.append(h));
-  return n;
+  hijos.forEach(h => h != null && e.append(h)); return e;
 };
-let CONF = { asistentes: [], prioridades: ["Alta", "Media", "Baja"], estados: [] };
-let ultimoMensaje = "";
+const DIRECCION = ["administrador", "direccion"];
+const PRIORIDADES = ["Alta", "Media", "Baja"];
+let YO = null, UID = null, QWEN = "Qwen", quitar = [];
+const escuchas = (...fns) => quitar.push(...fns);
+const hora = t => t && t.toDate ? t.toDate().toLocaleString("es-MX", { dateStyle: "short", timeStyle: "short" }) : "";
+document.querySelectorAll("[data-cerrar]").forEach(b => b.onclick = () => b.closest("dialog").close());
 
-// -------------------------------------------------------------- servidor
-// Servida por la propia PC (localhost:8080) usa rutas relativas. Publicada en GitHub Pages
-// necesita la dirección del servidor: llega en la liga (?servidor=https://...) o se pide.
-const EN_GITHUB = location.hostname.endsWith("github.io") || location.protocol === "file:";
-const params = new URLSearchParams(location.search);
-let SERVIDOR = (params.get("servidor") || (EN_GITHUB && localStorage.getItem("servidor")) || "").trim().replace(/\/+$/, "");
-if (params.get("servidor")) { localStorage.setItem("servidor", SERVIDOR); history.replaceState(null, "", location.pathname); }
-let AUTH = sessionStorage.getItem("auth") || "";
-let pidiendo = null;
-
-function dialogo(titulo, texto, campos) {
-  return new Promise(listo => {
-    const d = $("#dlg");
-    $("#dlgTitulo").textContent = titulo; $("#dlgTexto").textContent = texto;
-    const entradas = campos.map(c => { const i = el("input", { type: c.tipo || "text", placeholder: c.ph || "", autocomplete: c.auto || "off" }); i.value = c.valor || ""; return i; });
-    $("#dlgCampos").replaceChildren(...campos.flatMap((c, k) => [el("label", { text: c.etiqueta }), entradas[k]]));
-    d.onclose = () => listo(entradas.map(i => i.value.trim()));
-    d.showModal(); entradas[entradas.length - 1].focus();
-  });
-}
-
-function pedirServidor() {
-  return pidiendo ||= (async () => {
-    let url = "";
-    while (!/^https?:\/\/\S+$/.test(url)) {
-      [url] = await dialogo("Dirección del servidor", "Pega la dirección que muestra iniciar-servidor.ps1 en la PC del equipo (https://….trycloudflare.com).",
-                            [{ etiqueta: "Servidor", valor: SERVIDOR, ph: "https://….trycloudflare.com" }]);
-    }
-    SERVIDOR = url.replace(/\/+$/, ""); localStorage.setItem("servidor", SERVIDOR);
-  })().finally(() => { pidiendo = null; });
-}
-
-function pedirClave() {
-  return pidiendo ||= (async () => {
-    let u = "", p = "";
-    while (!u || !p) {
-      [u, p] = await dialogo("Iniciar sesión", "Servidor: " + (SERVIDOR || location.origin),
-                             [{ etiqueta: "Usuario", valor: "jefe", auto: "username" }, { etiqueta: "Contraseña", tipo: "password", auto: "current-password" }]);
-    }
-    const bytes = new TextEncoder().encode(`${u}:${p}`);  // UTF-8: admite ñ y acentos
-    AUTH = "Basic " + btoa(String.fromCharCode(...bytes)); sessionStorage.setItem("auth", AUTH);
-  })().finally(() => { pidiendo = null; });
-}
-
-async function api(ruta, cuerpo) {
-  if (EN_GITHUB && !SERVIDOR) await pedirServidor();
-  const headers = AUTH ? { Authorization: AUTH } : {};
-  if (cuerpo !== undefined) headers["Content-Type"] = "application/json";
-  let r;
+// ------------------------------------------------------------------ sesión
+$("#formaEntrar").onsubmit = async e => {
+  e.preventDefault();
+  $("#msjEntrar").textContent = "Entrando…";
+  try { await signInWithEmailAndPassword(auth, $("#correo").value.trim(), $("#contrasena").value); }
+  catch (err) { $("#msjEntrar").textContent = "Correo o contraseña incorrectos."; $("#msjEntrar").className = "error"; }
+};
+$("#olvide").onclick = async () => {
+  const correo = $("#correo").value.trim();
+  if (!correo) { $("#msjEntrar").textContent = "Escribe tu correo arriba y vuelve a dar clic."; return; }
+  try { await sendPasswordResetEmail(auth, correo); } catch (_) {}
+  $("#msjEntrar").className = "aviso";
+  $("#msjEntrar").textContent = "Si ese correo tiene cuenta, te llegará un enlace para crear una contraseña nueva.";
+};
+$("#btnSalir").onclick = () => signOut(auth);
+$("#btnClave").onclick = () => { $("#formaClave").reset(); $("#msjClave").textContent = ""; $("#dlgClave").showModal(); };
+$("#guardarClave").onclick = async () => {
+  const nueva = $("#claveNueva").value, msj = $("#msjClave");
+  if (nueva !== $("#claveNueva2").value) { msj.textContent = "Las contraseñas nuevas no coinciden."; return; }
+  if (nueva.length < 10 || !/[A-Za-z]/.test(nueva) || !/\d/.test(nueva)) { msj.textContent = "Usa 10 o más caracteres, con letras y números."; return; }
   try {
-    r = await fetch(SERVIDOR + ruta, cuerpo === undefined ? { headers } : { method: "POST", headers, body: JSON.stringify(cuerpo) });
-  } catch (_) {
-    throw new Error(`no hay conexión con el servidor ${SERVIDOR || location.origin}. ¿Está encendido iniciar-servidor.ps1? Si su dirección cambió, usa el botón Servidor.`);
-  }
-  if (r.status === 401 && EN_GITHUB) { await pedirClave(); return api(ruta, cuerpo); }
-  if (!r.ok) {
-    let d = ""; try { d = (await r.json()).detail; } catch (_) {}
-    throw new Error(d || `Error ${r.status}`);
-  }
-  return r.json();
+    await reauthenticateWithCredential(auth.currentUser, EmailAuthProvider.credential(auth.currentUser.email, $("#claveActual").value));
+    await updatePassword(auth.currentUser, nueva);
+    $("#dlgClave").close(); alert("Listo: tu contraseña cambió.");
+  } catch (err) { msj.textContent = err.code === "auth/invalid-credential" || err.code === "auth/wrong-password" ? "La contraseña actual no es correcta." : "No se pudo cambiar: " + err.message; }
+};
+
+function mostrar(id) {
+  document.querySelectorAll("main > .vista").forEach(v => v.classList.toggle("oculto", v.id !== id));
+  document.querySelectorAll("#menu a").forEach(a => a.classList.toggle("activo", a.hash === "#" + id));
 }
 
-// ------------------------------------------------------------------ chat
-const caja = $("#mensajes");
-function bajar() { caja.scrollTop = caja.scrollHeight; }
-function quitarVacio() { const v = $(".vacio", caja); if (v) v.remove(); }
+onAuthStateChanged(auth, usuario => {
+  quitar.forEach(f => f()); quitar = [];
+  YO = null; UID = usuario ? usuario.uid : null;
+  $("#cabecera").classList.toggle("oculto", !usuario);
+  if (!usuario) { mostrar("entrar"); return; }
+  mostrar("cargando");
+  escuchas(onSnapshot(doc(db, "personas", UID), foto => {
+    const antes = YO && YO.acceso;
+    YO = foto.exists() ? foto.data() : null;
+    if (!YO || !YO.activo || !["administrador", "direccion", "integrante"].includes(YO.acceso)) { mostrar("sinAcceso"); return; }
+    $("#yo").textContent = `${YO.nombre} · ${YO.acceso}`;
+    if (antes !== YO.acceso) arrancar();
+  }, () => mostrar("sinAcceso")));
+});
 
-function pintarVacio() {
-  caja.append(el("div", { class: "vacio" },
-    el("h2", { text: "¿Qué necesitas del equipo?" }),
-    el("p", { text: `Escribe un encargo y lo reparto entre ${nombresEquipo()} según su rol y su carga. Revisas el reparto, lo ajustas si quieres y lo apruebas. También puedes preguntar cómo van.` })));
+function arrancar() {
+  const dir = DIRECCION.includes(YO.acceso);
+  const opciones = [dir && ["panel", "Panel"], ["chat", "Chat del equipo"], dir && ["tablero", "Tablero"],
+                    !dir && ["mis", "Mis pendientes"], YO.acceso === "administrador" && ["admin", "Administración"]].filter(Boolean);
+  $("#menu").replaceChildren(...opciones.map(([id, t]) => el("a", { href: "#" + id, text: t })));
+  escuchas(onSnapshot(doc(db, "estado", "servidor"), f => {
+    const d = f.exists() ? f.data() : null;
+    if (d && d.modelo) QWEN = d.modelo;
+    pintarEstado(d);
+  }, () => {}));
+  const reloj = setInterval(() => pintarEstado(ultimoLatido), 30000);
+  escuchas(() => clearInterval(reloj));
+  escucharSolicitudes();
+  iniciarChat();
+  if (dir) escuchas(onSnapshot(doc(db, "publico", "tablero"), f => pintarTablero(f.exists() ? f.data() : null)));
+  else escuchas(onSnapshot(doc(db, "mis", UID), f => pintarMis(f.exists() ? f.data() : null)));
+  if (YO.acceso === "administrador") escuchas(onSnapshot(doc(db, "publico", "directorio"), f => pintarAdmin(f.exists() ? f.data() : null)));
+  irA();
+}
+window.addEventListener("hashchange", () => YO && irA());
+function irA() {
+  const h = location.hash.slice(1), validos = [...document.querySelectorAll("#menu a")].map(a => a.hash.slice(1));
+  mostrar(validos.includes(h) ? h : validos[0]);
+  if ((validos.includes(h) ? h : validos[0]) === "chat") bajar($("#chatMensajes"));
 }
 
-function nombresEquipo() {
-  const n = CONF.asistentes.map(a => a.nombre);
-  return n.length > 1 ? n.slice(0, -1).join(", ") + " y " + n[n.length - 1] : (n[0] || "tu equipo");
+let ultimoLatido = null;
+function pintarEstado(d) {
+  ultimoLatido = d;
+  const e = $("#estadoQwen");
+  const t = d && d.latido && d.latido.toDate ? d.latido.toDate() : null;
+  const vivo = t && (Date.now() - t.getTime()) < 3 * 60 * 1000;
+  e.textContent = vivo ? `${QWEN} en línea` : `${QWEN} sin conexión` + (t ? ` (desde ${t.toLocaleTimeString("es-MX", { timeStyle: "short" })})` : "");
+  e.className = "estado-qwen " + (vivo ? "ok" : "mal");
+  e.title = vivo ? "La computadora de la oficina está atendiendo." : "La computadora de la oficina está apagada o sin internet: lo que pidas se atenderá cuando vuelva.";
 }
 
-function pintarTurno(t, { editable = false } = {}) {
-  quitarVacio();
-  if (t.rol === "sistema") {
-    caja.append(el("div", { class: "turno sistema", text: t.texto }));
-    return;
-  }
-  const nodo = el("div", { class: `turno ${t.rol}` }, el("div", { class: "burbuja", text: t.texto || "(sin respuesta)" }));
-  if (t.propuesta) nodo.append(pintarPropuesta(t.propuesta, editable && !t.aplicada, t.aplicada));
-  if (t.hora) nodo.append(el("div", { class: "hora", text: t.hora.slice(11) }));
-  caja.append(nodo);
-  // si la respuesta es larga, se muestra desde su inicio
-  if (t.rol === "coordinador" && nodo.offsetHeight > caja.clientHeight * 0.8) nodo.scrollIntoView({ block: "start" });
-  else bajar();
+// ------------------------------------------------------------ solicitudes
+let SOLICITUDES = [];
+function escucharSolicitudes() {
+  escuchas(onSnapshot(query(collection(db, "solicitudes"), where("uid", "==", UID)), fotos => {
+    SOLICITUDES = fotos.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }))
+      .sort((a, b) => (a.creada?.toMillis?.() || 0) - (b.creada?.toMillis?.() || 0));
+    pintarPanel(); pintarPensando(); pintarResultadosAdmin();
+  }));
 }
+const pedir = datos => addDoc(collection(db, "solicitudes"), { ...datos, uid: UID, estado: "pendiente", creada: serverTimestamp() });
+const enCurso = s => s.estado === "pendiente" || s.estado === "procesando";
+const bajar = c => { c.scrollTop = c.scrollHeight; };
 
+// -------------------------------------------------------------------- panel
+const nombresEquipo = () => (TABLERO?.equipo || []).map(p => p.nombre);
 function opciones(lista, actual, vacio) {
   const s = el("select");
-  if (vacio) s.append(el("option", { value: "", text: vacio }));
+  if (vacio !== null) s.append(el("option", { value: "", text: vacio || "—" }));
   lista.forEach(v => { const o = el("option", { value: v, text: v }); if (v === actual) o.selected = true; s.append(o); });
   return s;
 }
-
-function pintarPropuesta(p, editable, aplicada) {
-  const caja = el("div", { class: "propuesta" + (editable ? "" : " bloqueada") });
-  const estado = aplicada === true ? "Aplicado" : aplicada === "descartada" ? "Descartado" : editable ? "Por aprobar" : "";
-  caja.append(el("h3", {}, "Propuesta", el("span", { class: "estado chip", text: estado })));
-  const nombres = CONF.asistentes.map(a => a.nombre);
-  const filas = [];
-  if (p.acciones.length) {
-    caja.append(el("div", { class: "fila encabezado" }, el("span"), el("span", { text: "Asistente" }),
-      el("span", { text: "Tarea" }), el("span", { text: "Prioridad" }), el("span", { text: "Fecha límite" })));
-  }
-  p.acciones.forEach(a => {
-    const incluir = el("input", { type: "checkbox", title: "Incluir" }); incluir.checked = true;
-    const quien = opciones(nombres, a.asistente, "Sin asignar");
-    let tarea;
-    if (a.tipo === "nueva_tarea") tarea = el("input", { type: "text", value: a.tarea || "" });
-    else if (a.tipo === "actualizar_tarea") {
-      const partes = [a.estado && `estado: ${a.estado}`, a.nota].filter(Boolean).join(" · ");
-      tarea = el("div", {}, el("span", { class: "etiqueta-act", text: `Actualizar ${a.id}` }), partes ? " " + partes : "");
-    } else tarea = el("div", {}, el("span", { class: "etiqueta-act", text: "Nota" }), " " + (a.nota || ""));
-    const prio = a.tipo === "nota" ? el("span") : opciones(CONF.prioridades, a.prioridad || (a.tipo === "nueva_tarea" ? "Media" : ""), a.tipo === "nueva_tarea" ? null : "Igual");
-    const fecha = a.tipo === "nota" ? el("span") : el("input", { type: "date", value: a.fecha_limite || "" });
-    const fila = el("div", { class: "fila" }, incluir, quien, el("div", { class: "tarea-campo" }, tarea), prio, fecha);
-    if (!editable) fila.querySelectorAll("input,select").forEach(i => i.disabled = true);
-    caja.append(fila);
-    filas.push(() => incluir.checked ? {
-      ...a, asistente: quien.value || null,
-      tarea: a.tipo === "nueva_tarea" ? tarea.value.trim() : a.tarea,
-      prioridad: prio.value || null, fecha_limite: fecha.value || null } : null);
+function pintarPanel() {
+  const caja = $("#panelMensajes");
+  if (!caja || !YO || !DIRECCION.includes(YO.acceso)) return;
+  const abajo = caja.scrollHeight - caja.scrollTop - caja.clientHeight < 60;
+  const borradores = guardarBorradores();
+  caja.replaceChildren();
+  const turnos = SOLICITUDES.filter(s => s.tipo === "coordinador").slice(-30);
+  if (!turnos.length) caja.append(el("p", { class: "aviso", text: `Escríbele a ${QWEN} qué necesitas: "Que Cal limpie la base de la encuesta para el viernes", "Agenda una junta el jueves a las 11 con Tezontle", "¿Quién está más cargado?".` }));
+  const ultima = turnos[turnos.length - 1];
+  turnos.forEach(s => {
+    caja.append(el("div", { class: "msj mio" }, el("div", { class: "quien", text: `${YO.nombre} · ${hora(s.creada)}` }), el("div", { class: "texto", text: s.texto })));
+    if (enCurso(s)) caja.append(el("div", { class: "aviso", text: `${QWEN} está repartiendo… (puede tardar un minuto)` }));
+    else if (s.estado === "error") caja.append(el("div", { class: "msj error", text: "No se pudo: " + (s.error || "error") }));
+    else {
+      caja.append(el("div", { class: "msj qwen" }, el("div", { class: "quien", text: QWEN }), el("div", { class: "texto", text: s.respuesta || "" })));
+      if (s.propuesta) caja.append(pintarPropuesta(s, s === ultima && !s.aplicada, borradores[s.id]));
+    }
   });
-  const avisos = [];
-  if (p.avisos.length) {
-    const cont = el("div", { class: "avisos" },
-      el("h4", { text: CONF.canal_avisos === "correo" ? "Avisos por correo (se envían al aprobar)" : CONF.modo_whatsapp === "api" ? "Avisos por WhatsApp (se envían al aprobar)" : "Avisos por WhatsApp (te dejo el enlace para enviarlos)" }));
+  if (abajo || true) bajar(caja);
+}
+const BORRADOR = new Map();
+function guardarBorradores() { const b = {}; BORRADOR.forEach((f, id) => { b[id] = f(); }); BORRADOR.clear(); return b; }
+
+function pintarPropuesta(s, editable, borrador) {
+  const p = borrador || s.propuesta;
+  const aplicar = SOLICITUDES.filter(x => x.tipo === "aplicar" && x.origen === s.id).pop();
+  const ocupada = aplicar && enCurso(aplicar);
+  if (ocupada) editable = false;
+  const estado = s.aplicada === true ? "Aplicada" : s.aplicada === "descartada" ? "Descartada" : ocupada ? "Aplicando…" : editable ? "Por aprobar" : "Sin aplicar";
+  const caja = el("div", { class: "propuesta" + (editable ? "" : " bloqueada") }, el("h3", {}, "Propuesta", el("span", { class: "chip", text: estado })));
+  const nombres = nombresEquipo(); const filas = [], avisos = [], reuniones = [];
+  if ((p.acciones || []).length) caja.append(el("div", { class: "fila enc" }, el("span"), el("span", { text: "Persona" }), el("span", { text: "Tarea" }), el("span", { text: "Prioridad" }), el("span", { text: "Fecha límite" })));
+  (p.acciones || []).forEach(a => {
+    const incluir = el("input", { type: "checkbox", checked: a._incluir !== false });
+    const quien = opciones(nombres.length ? nombres : [a.asistente].filter(Boolean), a.asistente, "Sin asignar");
+    const tarea = a.tipo === "nueva_tarea" ? el("input", { type: "text", value: a.tarea || "" })
+      : el("div", { text: (a.tipo === "actualizar_tarea" ? `Actualizar ${a.id} ` : "Nota: ") + [a.estado, a.nota].filter(Boolean).join(" · ") });
+    const prio = a.tipo === "nota" ? el("span") : opciones(PRIORIDADES, a.prioridad || (a.tipo === "nueva_tarea" ? "Media" : ""), a.tipo === "nueva_tarea" ? null : "Igual");
+    const fecha = a.tipo === "nota" ? el("span") : el("input", { type: "date", value: a.fecha_limite || "" });
+    caja.append(el("div", { class: "fila" }, incluir, quien, tarea, prio, fecha));
+    filas.push(() => ({ ...a, _incluir: incluir.checked, asistente: quien.value || null, tarea: a.tipo === "nueva_tarea" ? tarea.value.trim() : a.tarea,
+                        prioridad: prio.value || null, fecha_limite: fecha.value || null }));
+  });
+  if ((p.avisos || []).length) {
+    caja.append(el("h4", { text: "Avisos (se envían al aprobar, por correo o WhatsApp según la persona)" }));
     p.avisos.forEach(v => {
-      const ok = el("input", { type: "checkbox" }); ok.checked = true;
-      const txt = el("textarea", {}); txt.value = v.mensaje;
-      if (!editable) { ok.disabled = true; txt.disabled = true; }
-      cont.append(el("div", { class: "aviso" }, ok, el("div", {}, el("div", { class: "nombre", text: v.asistente }), txt)));
-      avisos.push(() => ok.checked && txt.value.trim() ? { asistente: v.asistente, mensaje: txt.value.trim() } : null);
+      const ok = el("input", { type: "checkbox", checked: v._incluir !== false }), txt = el("textarea", {}); txt.value = v.mensaje;
+      caja.append(el("div", { class: "aviso-p" }, ok, el("div", {}, el("b", { text: v.asistente }), txt)));
+      avisos.push(() => ({ asistente: v.asistente, mensaje: txt.value.trim(), _incluir: ok.checked }));
     });
-    caja.append(cont);
   }
-  const reuniones = [];
   if ((p.reuniones || []).length) {
-    const cont = el("div", { class: "avisos" }, el("h4", { text: "Reuniones (la invitación de calendario se envía por correo al aprobar; tú recibes copia)" }));
+    caja.append(el("h4", { text: "Reuniones (la invitación de calendario se envía por correo al aprobar)" }));
     p.reuniones.forEach(r => {
-      const ok = el("input", { type: "checkbox", title: "Incluir" }); ok.checked = true;
-      const titulo = el("input", { type: "text", value: r.titulo || "", title: "Título" });
-      const fecha = el("input", { type: "date", value: r.fecha || "" });
-      const hora = el("input", { type: "time", value: r.hora || "" });
-      const dur = el("input", { type: "number", min: "15", max: "480", step: "15", value: String(r.duracion_min || 60), title: "Minutos" });
+      const ok = el("input", { type: "checkbox", checked: r._incluir !== false });
+      const titulo = el("input", { type: "text", value: r.titulo || "" }), fecha = el("input", { type: "date", value: r.fecha || "" });
+      const hr = el("input", { type: "time", value: r.hora || "" }), dur = el("input", { type: "number", min: "15", max: "480", step: "15", value: String(r.duracion_min || 60) });
       const desc = el("textarea", { placeholder: "Descripción" }); desc.value = r.descripcion || "";
-      const marcas = nombres.map(n => { const c = el("input", { type: "checkbox" }); c.checked = (r.invitados || []).includes(n); return [n, c]; });
-      const quienes = el("div", { class: "quienes" }, el("span", { text: "Invitados:" }), ...marcas.map(([n, c]) => el("label", {}, c, " " + n)));
-      const bloque = el("div", { class: "reunion" }, ok, el("div", {}, el("div", { class: "campos" }, titulo, fecha, hora, dur), quienes, desc));
-      if (!editable) bloque.querySelectorAll("input,textarea").forEach(i => i.disabled = true);
-      cont.append(bloque);
-      reuniones.push(() => ok.checked && titulo.value.trim() && fecha.value && hora.value ? {
-        titulo: titulo.value.trim(), fecha: fecha.value, hora: hora.value, duracion_min: parseInt(dur.value, 10) || 60,
-        invitados: marcas.filter(([, c]) => c.checked).map(([n]) => n), descripcion: desc.value.trim(), lugar: r.lugar || "" } : null);
+      const lista = [...new Set([...nombres, ...(r.invitados || [])])];
+      const marcas = lista.map(n => [n, el("input", { type: "checkbox", checked: (r.invitados || []).includes(n) })]);
+      caja.append(el("div", { class: "reunion" }, ok, el("div", {}, el("div", { class: "campos" }, titulo, fecha, hr, dur),
+        el("div", { class: "quienes" }, el("span", { text: "Invitados:" }), ...marcas.map(([n, c]) => el("label", {}, c, " " + n))), desc)));
+      reuniones.push(() => ({ titulo: titulo.value.trim(), fecha: fecha.value, hora: hr.value, duracion_min: parseInt(dur.value, 10) || 60,
+        invitados: marcas.filter(([, c]) => c.checked).map(([n]) => n), descripcion: desc.value.trim(), lugar: r.lugar || "", _incluir: ok.checked }));
     });
-    caja.append(cont);
   }
+  if (!editable) caja.querySelectorAll("input,select,textarea").forEach(i => i.disabled = true);
+  const leer = () => ({ acciones: filas.map(f => f()), avisos: avisos.map(f => f()), reuniones: reuniones.map(f => f()) });
   if (editable) {
-    const aplicar = el("button", { class: "btn primario", text: "Aprobar y aplicar" });
-    const descartar = el("button", { class: "btn", text: "Descartar" });
-    const barra = el("div", { class: "acciones-prop" }, descartar, aplicar);
-    caja.append(barra);
-    descartar.onclick = async () => {
-      await api("/api/descartar", {});
-      bloquear(caja, "Descartado"); barra.remove();
+    BORRADOR.set(s.id, leer);
+    const bAplicar = el("button", { class: "btn primario", text: "Aprobar y aplicar", type: "button" });
+    const bDescartar = el("button", { class: "btn", text: "Descartar", type: "button" });
+    bAplicar.onclick = async () => {
+      bAplicar.disabled = bDescartar.disabled = true;
+      const v = leer(), limpio = x => x.filter(i => i._incluir).map(({ _incluir, ...r }) => r);
+      await pedir({ tipo: "aplicar", origen: s.id, acciones: limpio(v.acciones).filter(a => a.tipo !== "nueva_tarea" || a.tarea),
+                    avisos: limpio(v.avisos).filter(a => a.mensaje), reuniones: limpio(v.reuniones).filter(r => r.titulo && r.fecha && r.hora) });
     };
-    aplicar.onclick = async () => {
-      aplicar.disabled = descartar.disabled = true; aplicar.textContent = "Aplicando…";
-      try {
-        const res = await api("/api/aplicar", {
-          mensaje: ultimoMensaje, acciones: filas.map(f => f()).filter(Boolean), avisos: avisos.map(f => f()).filter(Boolean),
-          reuniones: reuniones.map(f => f()).filter(Boolean) });
-        barra.remove(); bloquear(caja, "Aplicado");
-        const r = pintarResultado(res);
-        caja.append(r);
-        r.scrollIntoView({ block: "nearest", behavior: "smooth" });
-        cargarEquipo();
-      } catch (e) {
-        aplicar.disabled = descartar.disabled = false; aplicar.textContent = "Aprobar y aplicar";
-        caja.append(el("div", { class: "resultado error", text: e.message }));
-      }
-    };
+    bDescartar.onclick = async () => { bAplicar.disabled = bDescartar.disabled = true; await pedir({ tipo: "descartar", origen: s.id }); };
+    caja.append(el("div", { class: "acciones-prop" }, bDescartar, bAplicar));
   }
+  if (aplicar) caja.append(pintarResultado(aplicar));
   return caja;
 }
-
-function bloquear(caja, estado) {
-  caja.classList.add("bloqueada");
-  caja.querySelectorAll("input,select,textarea").forEach(i => i.disabled = true);
-  $(".estado", caja).textContent = estado;
-}
-
-function pintarResultado(res) {
-  const ul = el("ul");
-  res.hechos.forEach(h => ul.append(el("li", { text: `${h.asistente || "Sin asignar"}: ${h.cambio}` })));
-  res.avisos.forEach(a => {
-    const li = el("li", {}, `Aviso a ${a.asistente}: ${a.estado}. `);
-    if (a.estado === "Por enviar" && a.enlace) li.append(el("a", { href: a.enlace, target: "_blank", rel: "noopener", text: CONF.canal_avisos === "correo" ? "Enviar por correo" : "Enviar por WhatsApp" }));
-    else if (a.estado === "Por enviar") li.append(CONF.canal_avisos === "correo" ? "Falta su correo en config.yaml." : "Falta su número en config.yaml.");
-    ul.append(li);
-  });
-  (res.invitaciones || []).forEach(i => ul.append(el("li", { text: `Invitación «${i.titulo}» (${i.cuando}) a ${i.invitados.join(", ")}: ${i.estado}.` })));
-  (res.alertas || []).forEach(x => ul.append(el("li", { class: "error", text: x })));
+function pintarResultado(a) {
+  if (enCurso(a)) return el("div", { class: "resultado aviso", text: "La computadora de la oficina está aplicando los cambios…" });
+  if (a.estado === "error") return el("div", { class: "resultado error", text: "No se pudo aplicar: " + a.error });
+  const r = a.resultado || {}, ul = el("ul");
+  (r.hechos || []).forEach(h => ul.append(el("li", { text: `${h.asistente || "Sin asignar"}: ${h.cambio}` })));
+  (r.avisos || []).forEach(v => ul.append(el("li", {}, `Aviso a ${v.asistente}: ${v.estado}. `,
+    v.estado === "Por enviar" && v.enlace ? el("a", { href: v.enlace, target: "_blank", rel: "noopener", text: "Enviar" }) : null)));
+  (r.invitaciones || []).forEach(i => ul.append(el("li", { text: `Invitación «${i.titulo}» (${i.cuando}) a ${(i.invitados || []).join(", ")}: ${i.estado}.` })));
+  (r.alertas || []).forEach(x => ul.append(el("li", { class: "error", text: x })));
   return el("div", { class: "resultado" }, ul);
 }
-
-async function enviar(texto) {
-  texto = (texto || "").trim();
-  if (!texto) return;
-  ultimoMensaje = texto;
-  const entrada = $("#entrada"), boton = $("#enviar");
-  entrada.value = ""; ajustar();
-  boton.disabled = true;
-  // una propuesta anterior sin aprobar queda descartada al escribir de nuevo
-  document.querySelectorAll(".propuesta:not(.bloqueada)").forEach(p => { bloquear(p, "Sin aplicar"); const b = $(".acciones-prop", p); if (b) b.remove(); });
-  pintarTurno({ rol: "jefe", texto, hora: ahora() });
-  const inicio = Date.now();
-  const pens = el("div", { class: "pensando" }, el("span", { class: "puntos" }, el("span"), el("span"), el("span")), el("span", { text: "Qwen está repartiendo…" }));
-  caja.append(pens); bajar();
-  const reloj = setInterval(() => { pens.lastChild.textContent = `Qwen está repartiendo… ${Math.round((Date.now() - inicio) / 1000)} s`; }, 1000);
+$("#formaPanel").onsubmit = async e => {
+  e.preventDefault();
+  const texto = $("#panelTexto").value.trim(); if (!texto) return;
+  $("#panelEnviar").disabled = true;
+  const previa = SOLICITUDES.filter(s => s.tipo === "coordinador").pop();
   try {
-    const r = await api("/api/mensaje", { texto });
-    pens.remove();
-    pintarTurno({ rol: "coordinador", texto: r.respuesta, hora: ahora(),
-                  propuesta: (r.acciones.length || r.avisos.length || (r.reuniones || []).length) ? { acciones: r.acciones, avisos: r.avisos, reuniones: r.reuniones || [] } : null },
-                { editable: true });
-  } catch (e) {
-    pens.remove();
-    pintarTurno({ rol: "sistema", texto: "No se pudo obtener respuesta: " + e.message });
-  } finally {
-    clearInterval(reloj); boton.disabled = false; entrada.focus();
-  }
+    if (previa && previa.propuesta && !previa.aplicada) await pedir({ tipo: "descartar", origen: previa.id });
+    await pedir({ tipo: "coordinador", texto }); $("#panelTexto").value = "";
+  } catch (err) { alert("No se pudo enviar: " + err.message); }
+  $("#panelEnviar").disabled = false;
+};
+for (const [area, forma] of [["#panelTexto", "#formaPanel"], ["#chatTexto", "#formaChat"]])
+  $(area).addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $(forma).requestSubmit(); } });
+
+// --------------------------------------------------------------------- chat
+let CANAL = "general", quitarCanal = null, PERSONAS = [], EQUIPOS = [];
+function iniciarChat() {
+  escuchas(onSnapshot(collection(db, "personas"), f => {
+    PERSONAS = f.docs.map(d => ({ uid: d.id, ...d.data() })).filter(p => p.activo && p.acceso !== "sin_acceso" && p.uid !== UID)
+      .sort((a, b) => a.nombre.localeCompare(b.nombre)); pintarCanales();
+  }, () => {}));
+  escuchas(onSnapshot(collection(db, "equipos"), f => { EQUIPOS = f.docs.map(d => ({ id: d.id, ...d.data() })); pintarCanales(); }, () => {}));
+  escuchas(() => quitarCanal && quitarCanal());
+  abrirCanal(CANAL);
 }
-
-function ahora() { const d = new Date(); return d.toISOString().slice(0, 11) + d.toTimeString().slice(0, 5); }
-
-// ---------------------------------------------------------------- equipo
-async function cargarEquipo() {
-  const cont = $("#equipo");
-  try {
-    const d = await api("/api/equipo");
-    cont.replaceChildren();
-    d.equipo.forEach(p => {
-      const cuenta = (n, s, pl) => `${n} ${n === 1 ? s : pl}`;
-      const cifras = el("div", { class: "cifras" }, el("span", { class: "cifra", text: cuenta(p.abiertos, "abierto", "abiertos") }));
-      if (p.vencidos) cifras.append(el("span", { class: "cifra rojo", text: cuenta(p.vencidos, "vencido", "vencidos") }));
-      if (p.bloqueados) cifras.append(el("span", { class: "cifra naranja", text: cuenta(p.bloqueados, "bloqueado", "bloqueados") }));
-      const tarjeta = el("div", { class: "persona" },
-        el("div", { class: "cabeza" }, el("span", { class: "nom", text: p.nombre }), p.lider ? el("span", { class: "lider", text: "Líder" }) : null),
-        el("div", { class: "rol", text: p.rol }), cifras);
-      if (p.tareas.length) {
-        const det = el("details", {}, el("summary", { text: "Ver pendientes" }));
-        p.tareas.forEach(t => det.append(el("div", { class: "tarea" }, el("div", { text: t.Tarea }),
-          el("div", { class: "meta", text: [t.ID, t.Estado, t.Prioridad, t["Fecha límite"] && "vence " + t["Fecha límite"]].filter(Boolean).join(" · ") }))));
-        tarjeta.append(det);
-      }
-      cont.append(tarjeta);
+function canalesVisibles() {
+  const dir = DIRECCION.includes(YO.acceso);
+  const lista = [{ id: "general", nombre: "General", tipo: "Grupos" }];
+  EQUIPOS.filter(e => dir || e.id === YO.equipo_id).forEach(e => lista.push({ id: "equipo-" + e.id, nombre: e.nombre, tipo: "Grupos" }));
+  lista.push({ id: "qwen-" + UID, nombre: "✦ " + QWEN, tipo: "Asistente" });
+  PERSONAS.forEach(p => lista.push({ id: "dm-" + [UID, p.uid].sort().join("-"), nombre: p.nombre, tipo: "Personas" }));
+  return lista;
+}
+function pintarCanales() {
+  const aside = $("#canales"); aside.replaceChildren(); let seccion = "";
+  canalesVisibles().forEach(c => {
+    if (c.tipo !== seccion) { seccion = c.tipo; aside.append(el("h2", { text: seccion })); }
+    const b = el("button", { class: "canal" + (c.id === CANAL ? " activo" : ""), type: "button", text: (c.tipo === "Grupos" ? "# " : "") + c.nombre });
+    b.onclick = () => abrirCanal(c.id); aside.append(b);
+  });
+}
+function descripcion(c) {
+  if (c.startsWith("qwen-")) return `Conversación privada con ${QWEN}. Lo que le cuentes puede quedar en la memoria compartida.`;
+  if (c.startsWith("dm-")) return `Conversación privada. ${QWEN} no la lee.`;
+  return `Escribe @${QWEN} para que conteste. Lo que se acuerde aquí puede quedar en la memoria compartida.`;
+}
+function abrirCanal(id) {
+  CANAL = id; pintarCanales();
+  const c = canalesVisibles().find(x => x.id === id);
+  $("#tituloCanal").textContent = c ? c.nombre : id; $("#descCanal").textContent = descripcion(id);
+  if (quitarCanal) quitarCanal();
+  const caja = $("#chatMensajes"); caja.replaceChildren(el("p", { class: "aviso", text: "Cargando…" }));
+  quitarCanal = onSnapshot(query(collection(db, "chat", id, "mensajes"), orderBy("fecha"), limitToLast(200)), fotos => {
+    caja.replaceChildren();
+    if (fotos.empty) caja.append(el("p", { class: "aviso", text: "Aún no hay mensajes." }));
+    fotos.docs.forEach(d => {
+      const m = d.data({ serverTimestamps: "estimate" });
+      caja.append(el("div", { class: "msj" + (m.autor_uid === UID ? " mio" : "") + (m.es_qwen ? " qwen" : "") },
+        el("div", { class: "quien", text: `${m.autor} · ${hora(m.fecha)}` }), el("div", { class: "texto", text: m.texto })));
     });
-    if (d.sin_asignar.length) {
-      const t = el("div", { class: "persona" }, el("div", { class: "nom", text: `Sin asignar (${d.sin_asignar.length})` }));
-      d.sin_asignar.forEach(x => t.append(el("div", { class: "tarea" }, el("div", { text: x.Tarea }), el("div", { class: "meta", text: x.ID }))));
-      cont.append(t);
-    }
-  } catch (e) {
-    cont.replaceChildren(el("div", { class: "nota error", text: "No pude leer el tablero: " + e.message }));
-  }
+    caja.append(el("div", { id: "pensandoChat" })); pintarPensando(); bajar(caja);
+  }, err => caja.replaceChildren(el("p", { class: "error", text: "No tienes acceso a esta conversación." })));
 }
-
-// ---------------------------------------------------------------- arranque
-const entrada = $("#entrada");
-function ajustar() { entrada.style.height = "auto"; entrada.style.height = Math.min(entrada.scrollHeight, 200) + "px"; }
-entrada.addEventListener("input", ajustar);
-entrada.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); enviar(entrada.value); } });
-$("#enviar").onclick = () => enviar(entrada.value);
-$("#sugerencias").addEventListener("click", e => {
-  const t = e.target.dataset.t; if (!t) return;
-  if (t.endsWith(" ")) { entrada.value = t; entrada.focus(); ajustar(); } else enviar(t);
-});
-$("#refrescar").onclick = cargarEquipo;
-$("#verEquipo").onclick = () => $("#panelEquipo").classList.toggle("abierto");
-$("#nueva").onclick = async () => {
-  if (!confirm("¿Empezar una conversación nueva? El tablero no se modifica.")) return;
-  await api("/api/nueva", {}); caja.replaceChildren(); pintarVacio();
+function pintarPensando() {
+  const p = $("#pensandoChat"); if (!p) return;
+  const s = SOLICITUDES.filter(x => x.tipo === "chat" && x.canal === CANAL).pop();
+  p.replaceChildren();
+  if (s && enCurso(s)) p.append(el("p", { class: "aviso", text: `${QWEN} está escribiendo…` }));
+  if (s && s.estado === "error") p.append(el("p", { class: "error", text: `${QWEN} no pudo contestar: ${s.error}` }));
+}
+$("#formaChat").onsubmit = async e => {
+  e.preventDefault();
+  const texto = $("#chatTexto").value.trim(); if (!texto) return;
+  $("#chatTexto").value = "";
+  try {
+    await addDoc(collection(db, "chat", CANAL, "mensajes"), { autor: YO.nombre, autor_uid: UID, texto, es_qwen: false, fecha: serverTimestamp() });
+    const llama = CANAL.startsWith("qwen-") || (!CANAL.startsWith("dm-") && new RegExp(`@(qwen|${QWEN})\\b`, "i").test(texto));
+    if (llama) await pedir({ tipo: "chat", canal: CANAL });
+  } catch (err) { $("#chatTexto").value = texto; alert("No se pudo enviar: " + err.message); }
+};
+$("#btnMemoria").onclick = async () => {
+  $("#dlgMemoria").showModal();
+  const lista = $("#listaMemoria"); lista.replaceChildren(el("p", { class: "aviso", text: "Cargando…" }));
+  const fotos = await getDocs(query(collection(db, "memoria"), orderBy("fecha", "desc"), limit(200)));
+  lista.replaceChildren();
+  if (fotos.empty) lista.append(el("p", { class: "aviso", text: "Todavía no hay recuerdos." }));
+  fotos.docs.forEach(d => {
+    const m = d.data(), fila = el("div", { class: "recuerdo" }, el("div", {}, (m.sobre ? m.sobre + ": " : "") + m.hecho, el("small", { text: `${hora(m.fecha)} · de ${m.fuente || "chat"}` })));
+    if (DIRECCION.includes(YO.acceso)) {
+      const b = el("button", { class: "btn chico", type: "button", text: "Olvidar" });
+      b.onclick = async () => { if (confirm("¿Borrar este recuerdo de la memoria compartida?")) { await deleteDoc(doc(db, "memoria", d.id)); fila.remove(); } };
+      fila.append(b);
+    }
+    lista.append(fila);
+  });
 };
 
-$("#cambiarServidor").hidden = !EN_GITHUB;
-$("#cambiarServidor").onclick = async () => { await pedirServidor(); location.reload(); };
+// ------------------------------------------------------------------ tablero
+let TABLERO = null;
+const hoy = () => new Date().toISOString().slice(0, 10);
+function tareas(lista) {
+  return (lista || []).map(t => el("div", { class: "tarea" + (t["Fecha límite"] && t["Fecha límite"] < hoy() ? " vencida" : "") },
+    `${t.ID} · ${t.Tarea}`, el("br"), el("small", { text: [t.Estado, t.Prioridad, t["Fecha límite"] && "vence " + t["Fecha límite"]].filter(Boolean).join(" · ") })));
+}
+function pintarTablero(d) {
+  TABLERO = d; pintarPanel();
+  $("#tableroFecha").textContent = d ? `Actualizado: ${d.actualizado}` : "La computadora de la oficina aún no publica el tablero.";
+  const r = $("#tableroRejilla"); r.replaceChildren();
+  (d?.equipo || []).forEach(p => r.append(el("div", { class: "persona" }, el("h3", { text: p.nombre + (p.lider ? " (líder)" : "") }),
+    el("div", { class: "cifras", text: `${p.abiertos} abiertas · ${p.vencidos} vencidas · ${p.bloqueados} bloqueadas` }), ...tareas(p.tareas))));
+  if ((d?.sin_asignar || []).length) r.append(el("div", { class: "persona" }, el("h3", { text: "Sin asignar" }), ...tareas(d.sin_asignar)));
+}
+function pintarMis(d) {
+  $("#misFecha").textContent = d ? `Actualizado: ${d.actualizado}` : "";
+  const l = $("#misLista"); l.replaceChildren(...(d && d.tareas.length ? tareas(d.tareas) : [el("p", { class: "aviso", text: "No tienes pendientes abiertos." })]));
+}
 
-(async () => {
-  try { CONF = await api("/api/config"); $("#modelo").textContent = "Qwen · " + CONF.modelo; }
-  catch (e) { pintarTurno({ rol: "sistema", texto: "No pude conectarme: " + e.message }); }
-  let h = [];
-  try { h = await api("/api/historial"); } catch (_) {}
-  if (!h.length) pintarVacio();
-  const ultimaAbierta = h.map(t => !!(t.propuesta && !t.aplicada)).lastIndexOf(true);
-  h.forEach((t, i) => {
-    if (t.rol === "jefe") ultimoMensaje = t.texto;
-    pintarTurno(t, { editable: i === ultimaAbierta });
+// ----------------------------------------------------------- administración
+let DIRECTORIO = null;
+const ESTADOS = { activo: "Con contraseña", invitado: "Invitación enviada", sin_acceso: "Sin acceso" };
+function pintarAdmin(d) {
+  DIRECTORIO = d; const t = $("#adminTabla"); t.replaceChildren();
+  (d?.personas || []).forEach(p => {
+    const acceso = el("button", { class: "btn chico", type: "button", text: p.estado_acceso === "activo" ? "Restablecer contraseña" : p.estado_acceso === "invitado" ? "Reenviar acceso" : "Dar acceso" });
+    acceso.disabled = !p.correo || !p.activo;
+    acceso.onclick = async () => { acceso.disabled = true; acceso.textContent = "Enviando…"; await pedir({ tipo: "invitar", persona_id: p.id }); };
+    const editar = el("button", { class: "btn chico", type: "button", text: "Editar" }); editar.onclick = () => abrirPersona(p);
+    t.append(el("tr", {}, el("td", { text: p.nombre + (p.lider ? " (líder)" : "") + (p.activo ? "" : " · inactiva") }), el("td", { text: p.equipo || "" }),
+      el("td", { text: p.acceso }), el("td", { text: p.correo || "—" }), el("td", { text: ESTADOS[p.estado_acceso] || "" }), el("td", {}, editar, " ", acceso)));
   });
-  cargarEquipo();
-  entrada.focus();
-})();
+}
+let vistos = new Set();
+function pintarResultadosAdmin() {
+  SOLICITUDES.filter(s => (s.tipo === "invitar" || s.tipo === "guardar_persona") && !enCurso(s) && !vistos.has(s.id)).forEach(s => {
+    vistos.add(s.id);
+    if (Date.now() - (s.creada?.toMillis?.() || 0) > 5 * 60 * 1000) return;   // ya vista antes
+    if (s.estado === "error") { alert("No se pudo: " + s.error); return; }
+    if (s.tipo === "invitar") {
+      const r = s.resultado || {};
+      $("#cuerpoEnlace").replaceChildren(el("p", { text: r.correo_enviado ? "Le mandamos un correo con este enlace para crear su contraseña:" : "No se pudo enviar el correo. Comparte este enlace por un medio privado:" }),
+        el("div", { class: "enlace-copia", text: r.enlace || "" }), el("p", { class: "aviso", text: "Después entra en esta misma página con su correo y su contraseña." }));
+      $("#dlgEnlace").showModal();
+    }
+  });
+}
+function abrirPersona(p) {
+  const nueva = !p; p = p || { nombre: "", equipo: "", rol: "", correo: "", acceso: "integrante", avisos: "correo", lider: 0, seguimiento: 1, activo: 1 };
+  $("#tituloPersona").textContent = nueva ? "Agregar persona" : p.nombre;
+  const campos = {
+    nombre: el("input", { type: "text", value: p.nombre }), correo: el("input", { type: "email", value: p.correo || "" }),
+    equipo: opciones(DIRECTORIO?.equipos || [], p.equipo, "Sin equipo"), rol: el("textarea", {}),
+    acceso: opciones(["integrante", "direccion", "administrador"], p.acceso, null), avisos: opciones(["correo", "whatsapp", "ambos", "ninguno"], p.avisos, null),
+    lider: el("input", { type: "checkbox", checked: !!p.lider }), seguimiento: el("input", { type: "checkbox", checked: !!p.seguimiento }),
+    activo: el("input", { type: "checkbox", checked: !!p.activo }) };
+  campos.rol.value = p.rol || "";
+  const etiqueta = { nombre: "Nombre", correo: "Correo (con él entra)", equipo: "Equipo", rol: "Rol (lo que hace; lo usa Qwen para repartir)", acceso: "Acceso",
+    avisos: "Avisos por", lider: "Líder de su equipo", seguimiento: "Recibe seguimiento de Qwen", activo: "Activa" };
+  $("#formaPersona").replaceChildren(...Object.entries(campos).map(([k, c]) => c.type === "checkbox"
+    ? el("label", {}, c, " " + etiqueta[k]) : el("div", { class: "campo" }, el("label", { text: etiqueta[k] }), c)));
+  $("#guardarPersona").onclick = async () => {
+    const datos = {}; for (const [k, c] of Object.entries(campos)) datos[k] = c.type === "checkbox" ? (c.checked ? 1 : 0) : c.value.trim();
+    if (!datos.nombre) { alert("Falta el nombre."); return; }
+    await pedir({ tipo: "guardar_persona", persona_id: nueva ? null : p.id, datos }); $("#dlgPersona").close();
+  };
+  $("#dlgPersona").showModal();
+}
+$("#btnNueva").onclick = () => abrirPersona(null);
 </script>
 </body>
 </html>
